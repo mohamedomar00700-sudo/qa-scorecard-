@@ -129,20 +129,20 @@ window.LC = {
     {
       n: 5, name: "Nesting", short: "Nesting", owner: "OPS", gate: "Ramp targets met",
       purpose: "A protected period of live work with extra support and lighter targets.",
-      entry: "Exam passed. Default 2 weeks, set per account (a cap, not the trigger).",
+      entry: "Exam passed. The length is set per account in the Account Pack (A8), from a few days for a simple account to several weeks for a complex one, and can be shortened when the business needs agents live sooner. It is a maximum: agents leave nesting when they meet the exit criteria, not when the days run out.",
       steps: [
         ["OPS", "Agents take live work in a protected group near an experienced Team Leader or nesting coach, at no more than 1 coach to 8 agents."],
         ["LD", "On the first nesting day, send the nesting notification (T18) to WFM/RTM, CC the Team Leader and Account Manager: name and ID, batch, training start, nesting start, shift, mentor, access needed. List the rest of the batch still in shadowing so their access is ready."],
         ["WFM", "Mark the agent as Nesting in schedules and reports so their numbers stay out of team productivity and KPIs until certified."],
-        ["OPS", "Targets follow the Account Pack nesting ramp (for example about 60 to 70% of target in week 1, about 80% in week 2)."],
+        ["OPS", "Targets follow the nesting ramp in the Account Pack (A7). Example only: about 60 to 70% of target at the start, rising towards full target by the end of nesting."],
         ["QA", "Monitor every nesting agent at least weekly with the account's scorecard (COPC: weekly in the first month)."],
         ["OPS", "Daily 15-minute huddle on the top errors of the day."],
         ["LD", "Targeted refreshers for gaps that repeat across the batch."],
         ["OPS", "Keep a Nesting Tracker per agent (T08): daily volume, QA, key KPIs, attendance, coaching notes."]
       ],
       records: "Nesting tracker, evaluation IDs, coaching log.",
-      exit: "Nesting exit targets met for 5 consecutive working days and nominated for certification. Not met: extend once by one week on the weakest scorecard line; a second miss goes to probation review.",
-      notes: "Neither COPC nor ISO 18295 sets a nesting length. Common practice is 1 to 4 weeks depending on complexity. COPC requires verification before agents work alone and weekly monitoring of new agents in their first month.",
+      exit: "Nesting exit criteria in the Account Pack (A8) met, and the agent is nominated for certification. Not met by the end of the set period: extend once (length set by the account) with coaching on the weakest scorecard line; a second miss goes to probation review.",
+      notes: "Neither COPC nor ISO 18295 sets a nesting length, so each account sets its own; in the industry it ranges from a few days to about 4 weeks depending on complexity and business pressure. What matters is meeting the exit criteria. COPC requires verification before agents work alone and weekly monitoring of new agents in their first month.",
       kpis: ["Nesting graduation", "Speed to proficiency"],
       templates: ["T08", "T18"]
     },
@@ -171,7 +171,7 @@ window.LC = {
       steps: [
         ["QA", "Monitoring (COPC minimums): every agent at least monthly; new agents weekly in their first month; each interaction type at least quarterly; one side-by-side and one remote session per agent per quarter."],
         ["QA", "Pick samples at random from the account's contact log, never by the agent."],
-        ["OPS", "Every failed evaluation gets 1-to-1 coaching within 48 hours, then a follow-up evaluation of the agent's next eligible interaction."],
+        ["OPS", "Every failed evaluation gets 1-to-1 coaching within 48 hours (default; the account can set its own), then a follow-up evaluation of the agent's next eligible interaction."],
         ["OPS", "Coach a sample of passed evaluations too, to reinforce good behaviour."],
         ["OPS", "Repeated critical errors follow a ladder: (1) coaching and follow-up evaluation, (2) extra evaluations and a written plan, (3) off live work for retraining and re-certification, (4) review with Team Leader, HR and the CX head. A clean period moves one step down."],
         ["QA", "Calibrate every evaluator (Quality and Team Leaders) at least quarterly against a reference score, attribute by attribute."],
@@ -190,7 +190,7 @@ window.LC = {
       steps: [
         ["OPS", "Monthly agent scorecard with the account's weighted KPIs (quality, productivity or conversion, AHT, adherence, attendance)."],
         ["OPS", "Monthly 1-to-1: results, one strength, one goal, support needed. Signed by both (T12)."],
-        ["OPS", "Bands: Exceeds, Meets, Below. Two months Below in a row triggers a PIP (T13) agreed with HR (default 30 days)."],
+        ["OPS", "Bands: Exceeds, Meets, Below. Two months Below in a row triggers a PIP (T13) agreed with HR. The PIP length follows the company's HR policy and penalties regulation (commonly 30 to 90 days); no law fixes it."],
         ["HR", "PIP outcome: pass, extend once, or HR disciplinary or exit route. Probation reviews at the end of months 1, 2 and 3 use the same evidence."],
         ["OPS", "Recognise monthly top performers; results feed the talent pool."]
       ],
@@ -261,7 +261,7 @@ window.LC = {
     ["A5", "Knowledge base", "Products and services, prices, offers, scripts, FAQs, policies, escalation paths", "L&D + Operations", "Account Manager"],
     ["A6", "Systems and access list", "Every system (CRM, telephony, chat, email, KB, QA tool), who creates each user (IT or WFM/RTM), access request template, sandbox", "IT", "Account Manager"],
     ["A7", "Targets and KPIs", "Production KPIs (AHT, conversion, QA, adherence) and the lighter nesting ramp", "Operations", "Account Manager"],
-    ["A8", "Certification criteria", "Components (exam, role play, live evaluations), thresholds, retake rule", "Quality + L&D", "Chief CX & Excellence Officer"],
+    ["A8", "Nesting and certification criteria", "Nesting length (maximum) and exit criteria, certification components (exam, role play, live evaluations), thresholds, retake rule", "Quality + L&D", "Chief CX & Excellence Officer"],
     ["A9", "Client obligations", "Contractual SLAs, background checks, confidentiality, data rules, client approvals", "Account Manager", "Account Manager"]
   ],
 
@@ -329,7 +329,7 @@ window.LC = {
     ]},
     { id: "alone", title: "Before an agent goes live alone", owner: "Quality", items: [
       "Exam and role play passed",
-      "Nesting exit targets met for 5 working days",
+      "Nesting exit criteria met (Account Pack A8)",
       "Certification interactions picked at random from eligible traffic",
       "No critical error; each interaction at or above pass mark",
       "Certificate signed by Quality and the Account Manager",
