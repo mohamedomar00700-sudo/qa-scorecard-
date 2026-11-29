@@ -2333,11 +2333,11 @@ function frSync_(mark) {
 }
 function frAfter_(res) { if (res && res.ok && !res.duplicate) { try { frSync_(); } catch (e) {} } return res; } // a booking change never fails because of the Fresha sheet
 function freshaSync() { frSync_(); return 'ok'; } // hourly trigger: picks up hand edits in the Bookings tab
-// Run once from the Apps Script editor: makes the Fresha sheet, shares it with the team leads (Operations evaluators + Chief)
+// Run once from the Apps Script editor: makes the Fresha sheet, shares it with the team leads (Operations evaluators; not the Chief, Hussein asked to be off bookings 29 Nov 2026)
 // and adds the hourly sync. The log shows the sheet's link.
 function setupFreshaSheet() {
   const ss = frFile_(true);
-  const leads = kbLeadEmails_().concat(rosterPeople_().filter(function (p) { return isEvalRole_(p.role) && /chief/i.test(p.role); }).map(function (p) { return p.email; }));
+  const leads = kbLeadEmails_();
   leads.filter(function (e, i, a) { return e && a.indexOf(e) === i; }).forEach(function (e) { try { ss.addEditor(e); } catch (err) { Logger.log('Could not share with ' + e + ': ' + err); } });
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'freshaSync') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('freshaSync').timeBased().everyHours(1).create();
@@ -2400,8 +2400,8 @@ function kbCallsReminder() {
     }).join('') + '</ol><p style="margin:8px 0 0;color:#555">All details are in the "📞 Follow-up calls" tab of the Knowledge Base. After each call, press the result so the reminder stops.</p>');
     MailApp.sendEmail({ to: em, name: KB_SENDER, subject: 'Your follow-up calls today: ' + L.length, htmlBody: mailWrap_('Good morning 🌸', body) }); sent++;
   });
-  // the management copy: every call for today, per agent, with who is off (Operations team leads, Owner, Chief)
-  const mgmt = rosterPeople_().filter(function (p) { return isEvalRole_(p.role) && /operation|اوبريشن|أوبريشن|owner|chief/i.test(p.role); }).map(function (p) { return p.email; });
+  // the management copy: every call for today, per agent, with who is off (Operations team leads + Owner; no Chief: Hussein asked to be off booking emails, 29 Nov 2026)
+  const mgmt = rosterPeople_().filter(function (p) { return isEvalRole_(p.role) && /operation|اوبريشن|أوبريشن|owner/i.test(p.role) && !/chief/i.test(p.role); }).map(function (p) { return p.email; });
   const all = bkAll_(today).filter(function (x) { return x.c.state === 'due' || x.c.state === 'late'; });
   if (mgmt.length && all.length) {
     const per = {}; all.forEach(function (x) { const n = String(x.r[BK_C.to]); (per[n] = per[n] || []).push(x); });
