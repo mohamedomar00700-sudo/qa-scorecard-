@@ -43,3 +43,7 @@ column I) or by name; "Check the data" in Settings lists anyone who isn't matche
 ## Privacy
 
 The tool itself holds no evaluation data. Evaluations live only in the Google Sheet. Do not put customer names or phone numbers in comments; use the Odoo lead ref.
+
+## Agent Lifecycle SOP (`lifecycle/`)
+
+A separate, static page: the account-agnostic agent lifecycle map and SOP (HR handover to exit), by Mohamed Omar, L&D Head. Open `lifecycle/` on the same site. Content lives in `lifecycle/data.js`; it holds no agent, client or customer data. Checklist ticks are saved only in the viewer's browser.
