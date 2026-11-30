@@ -2872,7 +2872,7 @@
   }
   const rfAction = (st) => [
     tl("نضيف. مفيش إجراء.", "Clean. No action."),
-    tl("جلسة كوتشينج خلال 48 ساعة، وبعدها كوتشينج كول.", "Coaching session within 48 hours, then a coaching call."),
+    tl("جلسة كوتشينج خلال 24 ساعة، وبعدها كوتشينج كول.", "Coaching session within 24 hours, then a coaching call."),
     tl("تقييمات زيادة (مثلاً 2 زيادة في الأسبوع) + خطة تحسين مكتوبة (PIP) مع الليدر.", "Extra evaluations (e.g. 2 more a week) + a written improvement plan (PIP) with the team leader."),
     tl("يتشال من المكالمات، ويتعمله ريترينينج وريسيرتيفيكيشن قبل ما يرجع.", "Off the phones: retraining and re-certification before returning."),
     tl("قعدة مع الليدر وHR ومدير الـ CX: فرصة أخيرة أو إنهاء.", "Meeting with the team leader, HR and the CX head: last chance or termination."),
