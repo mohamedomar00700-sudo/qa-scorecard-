@@ -20,7 +20,7 @@ const COLUMNS = ['Saved at', 'ID', 'Form', 'Agent', 'Evaluator', 'Evaluation dat
   'NC score', 'CC accuracy', 'EU accuracy', 'BC accuracy', 'Critical errors', 'Final score', 'Result',
   'Missed items', 'Strengths', 'Areas to improve', 'Coaching', 'Record (JSON)', 'Purpose', 'Test', 'Customer phone', 'Edited at', 'Edited by', 'Emailed to agent'];
 // Bumped with every change the page depends on; the page warns when the deployed script is older.
-const SCRIPT_BUILD = '2026-11-15.7';
+const SCRIPT_BUILD = '2026-11-30.1';
 const DELETED_NAME = 'Deleted';
 const KB_NAME = 'KB Log';
 const KB_COLUMNS = ['No', 'Logged at', 'Effective from', 'Type', 'What changed', 'Logged by'];
@@ -790,6 +790,15 @@ function saveCoaching_(id, c, me) {
     const r = JSON.parse(sh.getRange(at, JSON_COL).getValue());
     const when = new Date(c.coachedAt);
     if (isNaN(when.getTime()) || when.getTime() > Date.now() + 10 * 60000) return { ok: false, error: 'Bad coaching time' };
+    // Proof: the code the agent received by email. Needed once per evaluation; editing a proven coaching keeps the proof.
+    // The owner may save without it, which is recorded as not proven.
+    let proven = false;
+    if (!r.coachVerified && coachCodeOn_()) {
+      const chk = coachCodeCheck_(id, c.code);
+      if (chk.ok) { proven = true; r.coachVerified = true; r.coachCodeSentAt = chk.sentAt; r.coachVerifiedAt = new Date().toISOString(); }
+      else if (!(me.owner && !String(c.code || '').trim())) return chk;
+      else r.coachOverride = me.name || 'owner';
+    }
     r.coached = true; r.coachedAt = when.toISOString(); r.coachedBy = me.owner && c.coachedBy ? String(c.coachedBy).slice(0, 80) : (me.name || c.coachedBy || '');
     r.coachPoints = Array.isArray(c.coachPoints) ? c.coachPoints.map(String).slice(0, 60) : [];
     r.coachNote = String(c.coachNote || '').slice(0, 2000); r.coachAck = !!c.coachAck;
@@ -801,10 +810,73 @@ function saveCoaching_(id, c, me) {
     vals[COLUMNS.length - 1] = sh.getRange(at, COLUMNS.length).getValue();
     sh.getRange(at, 1, 1, COLUMNS.length).setValues([vals]);
     format_(sh, at);
+    if (proven) queueMail_('back', r);
     return { ok: true, record: r };
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------- proof of coaching: agent code (Hussein, 2026-11-30) ----------
+// The coach presses "send the code" at the start of the session. The agent gets a 6-digit code by email (the coach never
+// sees it) and gives it to the coach at the end; the coaching only saves with it. Asking again resends the same code.
+const COACH_CODE_HOURS = 12;
+function coachCodeOn_() { return config_().coachCode !== 'off'; }
+function coachCodeSend_(id, me) {
+  const sh = sheet_();
+  const at = findRow_(sh, id);
+  if (at === -1) return { ok: false, error: 'Not found' };
+  let r; try { r = JSON.parse(sh.getRange(at, JSON_COL).getValue()); } catch (err) { return { ok: false, error: 'Bad record' }; }
+  if (r.coachVerified) return { ok: true, already: true };
+  const ro = readRoster_(); aliasFix_(r, ro);
+  const to = ro.emails[r.agent];
+  if (!to) return { ok: false, error: 'No email for ' + r.agent + ' in the Names list' };
+  const props = PropertiesService.getScriptProperties(), k = 'cco_' + hash_(String(id));
+  const live = JSON.parse(props.getProperty(k) || 'null');
+  if (live && live.exp > Date.now() && Date.now() - (live.last || 0) < 45 * 1000) return { ok: true, wait: true, to: maskEmail_(to) };
+  const fresh = !(live && live.exp > Date.now() + 30 * 60000);
+  const o = fresh ? { c: String(Math.floor(100000 + Math.random() * 900000)), at: new Date().toISOString(), exp: Date.now() + COACH_CODE_HOURS * 36e5, by: me.name || '', tries: 0 } : live;
+  o.last = Date.now();
+  props.setProperty(k, JSON.stringify(o));
+  const coach = me.name || r.evaluator || 'your coach';
+  const c = MAIL_;
+  const inner = '<div>Hi <b>' + esc_(r.agent) + '</b>,</div>' +
+    '<div><b>' + esc_(coach) + '</b> is starting a coaching session with you about evaluation <b dir="ltr">' + esc_(evalId_(r)) + '</b>.</div>' +
+    mailNote_(c.blueBg, c.blue, c.blue, '🔐 Your coaching code', '<div dir="ltr" style="font-size:26px;font-weight:bold;letter-spacing:4px">' + o.c + '</div>') +
+    mailNote_(c.amberBg, c.amber, c.amber, 'Important', 'Give this code to ' + esc_(coach) + ' <b>only at the end of the session</b>, after you have listened to the call together. It confirms that the session really took place. Never share it if there was no session.');
+  const html = mailShell_(c.blue, 'Coaching session', '🔐 Coaching code · ' + esc_(r.agent), inner, '<span dir="ltr">' + esc_(evalId_(r)) + '</span> · ' + esc_(String(config_().senderName || 'Quality Team')) + ' · Tres Jolie');
+  try { MailApp.sendEmail({ to: to, subject: '🔐 Coaching code ' + o.c + ' [' + evalId_(r) + ']', htmlBody: html, name: 'QA Scorecard' }); }
+  catch (err) { return { ok: false, error: String(err).slice(0, 200) }; }
+  return { ok: true, to: maskEmail_(to), sentAt: o.at };
+}
+function coachCodeCheck_(id, code) {
+  const props = PropertiesService.getScriptProperties(), k = 'cco_' + hash_(String(id));
+  const o = JSON.parse(props.getProperty(k) || 'null');
+  const typed = String(code || '').replace(/\D/g, '');
+  if (!o || o.exp < Date.now()) return { ok: false, error: typed ? 'coach_code_expired' : 'coach_code_needed' };
+  if (!typed) return { ok: false, error: 'coach_code_needed' };
+  if ((o.tries || 0) >= 5) { props.deleteProperty(k); return { ok: false, error: 'coach_code_tries' }; }
+  if (typed !== o.c) { o.tries = (o.tries || 0) + 1; props.setProperty(k, JSON.stringify(o)); return { ok: false, error: 'coach_code_wrong' }; }
+  props.deleteProperty(k);
+  return { ok: true, sentAt: o.at };
+}
+function maskEmail_(e) { const m = String(e).split('@'); return m.length === 2 ? m[0].slice(0, 2) + '•••@' + m[1] : ''; }
+// Queue focal point emails: 'off' when an agent fails an evaluation (off the queue until coached), 'back' when the
+// coaching was proven by the agent's code. Nothing is sent when no focal point email is set in Settings.
+function queueMail_(kind, r) {
+  const to = String(config_().queueEmails || '').trim();
+  if (!to || r.test) return;
+  const p = r.purpose || 'live';
+  if (['calibration', 'roleplay', 'gauge'].indexOf(p) !== -1) return;
+  const c = MAIL_, tz = Session.getScriptTimeZone(), now = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm');
+  const off = kind === 'off';
+  const inner = off
+    ? '<div><b>' + esc_(r.agent) + '</b> failed evaluation <b dir="ltr">' + esc_(evalId_(r)) + '</b> (scored by ' + esc_(r.evaluator || '') + ').</div>' +
+      mailNote_(c.redBg || c.amberBg, c.red || c.amber, c.red || c.amber, '⏸ Off the queue until coached', 'Please take <b>' + esc_(r.agent) + '</b> off the queue now. You will get another email when the coaching session is done and confirmed by the agent\'s code.')
+    : '<div>The coaching session for <b>' + esc_(r.agent) + '</b> on evaluation <b dir="ltr">' + esc_(evalId_(r)) + '</b> is done.</div>' +
+      mailNote_(c.greenBg, c.green, c.green, '✅ Back on the queue', 'Coached by <b>' + esc_(r.coachedBy || '') + '</b>, confirmed by the agent\'s code at <span dir="ltr">' + now + '</span>. ' + esc_(r.agent) + ' can go back on the queue.');
+  const html = mailShell_(off ? (c.red || c.amber) : c.green, 'Queue', (off ? '⏸ Off the queue · ' : '✅ Back on the queue · ') + esc_(r.agent), inner, '<span dir="ltr">' + esc_(evalId_(r)) + '</span> · QA Scorecard');
+  try { MailApp.sendEmail({ to: to, subject: (off ? '⏸ Off the queue until coached: ' : '✅ Coached, back on the queue: ') + r.agent + ' [' + evalId_(r) + ']', htmlBody: html, name: 'QA Scorecard' }); } catch (err) { /* best effort */ }
 }
 
 // Coaching session summary to the agent (points coached, what was agreed), sent after the coach saves the session.
@@ -1138,7 +1210,7 @@ function who_(o) {
 
 // Team settings shared by everyone (only the owner can change them).
 function config_() {
-  return Object.assign({ monthlyTarget: 4, leaderWeekly: 4, qualityWeekly: 40, coachingSlaHours: 48, passedSlaHours: 48, pickFrom: '10:00', pickTo: '21:30', pickDays: 3, closedDays: 'Fri', ccResults: '', ccMode: 'each', mailSend: 'auto', senderName: 'Quality Team', callsSource: '', promiseTolMin: 60, countLevel: 'program', countFrom: '' }, JSON.parse(PropertiesService.getScriptProperties().getProperty('cfg') || '{}'));
+  return Object.assign({ monthlyTarget: 4, leaderWeekly: 4, qualityWeekly: 40, coachingSlaHours: 24, passedSlaHours: 48, pickFrom: '10:00', pickTo: '21:30', pickDays: 3, closedDays: 'Fri', ccResults: '', ccMode: 'each', mailSend: 'auto', senderName: 'Quality Team', callsSource: '', promiseTolMin: 60, countLevel: 'program', countFrom: '', coachCode: 'on', queueEmails: '' }, JSON.parse(PropertiesService.getScriptProperties().getProperty('cfg') || '{}'));
 }
 function setConfig_(c) {
   const cur = config_();
@@ -1179,6 +1251,14 @@ function setConfig_(c) {
   // program = Program level, both. countFrom = first call date of the rule; calls before it keep Agent level.
   if (['live', 'program', 'both'].indexOf(c.countLevel) !== -1) cur.countLevel = c.countLevel;
   if (c.countFrom !== undefined) { const cf = String(c.countFrom || ''); if (!cf || /^\d{4}-\d{2}-\d{2}$/.test(cf)) cur.countFrom = cf; }
+  // Proof of coaching (Hussein, 2026-11-30): the agent gets a code by email and gives it to the coach to close the session.
+  if (c.coachCode === 'on' || c.coachCode === 'off') cur.coachCode = c.coachCode;
+  // Queue focal point (e.g. RTM): told when an agent fails (off the queue until coached) and when the coaching is proven.
+  if (c.queueEmails !== undefined) {
+    const qe = String(c.queueEmails).split(/[,;\s]+/).filter(String);
+    if (qe.length > 5 || qe.some(function (x) { return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); })) return { ok: false, error: 'Bad queue email' };
+    cur.queueEmails = qe.join(', ');
+  }
   if (c.promiseTolMin !== undefined) { const tm = Number(c.promiseTolMin); if (tm >= 5 && tm <= 720) cur.promiseTolMin = Math.round(tm); }
   if (c.callsSource !== undefined) {
     const src = String(c.callsSource || '').trim();
@@ -1258,6 +1338,7 @@ function doPost(e) {
     if (body.action === 'sendCoaching') {
       return reply_(sendCoaching_(body.id));
     }
+    if (body.action === 'coachCode') return reply_(coachCodeSend_(body.id, me));
     if (body.action === 'saveCoaching') return reply_(saveCoaching_(body.id, body.coaching || {}, me));
     if (body.action === 'deleteRecord') {
       if (!recordOwnerOk_(me, body.id)) return reply_({ ok: false, error: 'not_yours' });
@@ -1295,6 +1376,7 @@ function doPost(e) {
     ensureMailTriggers_();
     const note = emailAgent_(r);
     if (note) { const at = findRow_(sh, r.id); if (at !== -1) sh.getRange(at, COLUMNS.length).setValue(note); }
+    if (r.result === 'Fail') queueMail_('off', r);
     return reply_({ ok: true, emailed: note && note.indexOf('Not sent') !== 0 ? true : false, emailNote: note, mailMode: r.mailMode || 'auto', purpose: (r.purpose || 'live') !== fixedFrom ? r.purpose : undefined });
   } catch (err) {
     return reply_({ ok: false, error: String(err) });
