@@ -560,3 +560,6 @@ button.rec-stat { cursor: pointer; } button.rec-stat:hover { border-color: var(-
 .gauge-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 8px 0 12px; }
 .gauge-tools label.inline { display: flex; align-items: center; gap: 6px; }
 #gaugeBox h3 { margin-top: 18px; }
+.coach-code { margin: 10px 0; padding: 10px 12px; border-left: 4px solid #1d4ed8; }
+.coach-code .row { align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.coach-code .code-in { width: 9em; font-size: 20px; letter-spacing: 4px; text-align: center; }

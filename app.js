@@ -132,7 +132,7 @@
     showLogin();
   }
   // A sign-in that ended, or an access key that was changed on the script, sends this device back to the sign-in screen.
-  const permMsg = (e) => (e === "not_owner" ? t("perm_owner") : e === "not_yours" ? t("perm_yours") : /^(calls?_[a-z_]+|gauge_[a-z_]+|pick_need_agent)$/.test(e || "") && t(e) !== e ? t(e) : e);
+  const permMsg = (e) => (e === "not_owner" ? t("perm_owner") : e === "not_yours" ? t("perm_yours") : /^(calls?_[a-z_]+|gauge_[a-z_]+|coach_code_[a-z]+|pick_need_agent)$/.test(e || "") && t(e) !== e ? t(e) : e);
   const checkSignedOut = (j) => {
     const oldKey = j && j.error === "Wrong access key" && settings.key;
     if (!(j && j.error === "signed_out") && !oldKey) return;
@@ -1391,7 +1391,7 @@
       renderDupWarn();
     }, 800);
   }
-  const NEED_BUILD = "2026-11-15.7";
+  const NEED_BUILD = "2026-11-30.1";
   async function loadFromSheet() {
     const say = (t) => $$(".loadInfo").forEach((i) => (i.textContent = t));
     if (!connected()) { say(t("not_connected_load")); return; }
@@ -1677,6 +1677,26 @@
     const note = h("textarea", { rows: 4, placeholder: t("coach_note_ph") }); note.value = r.coachNote || "";
     const ack = h("input", { type: "checkbox" }); ack.checked = r.coachAck !== false;
     const msg = h("div", { class: "msg" });
+    // Proof of coaching (Hussein, 2026-11-30): the agent gets a code by email and gives it to the coach at the end.
+    const needCode = connected() && teamCfg.coachCode !== "off" && !r.coachVerified;
+    const code = h("input", { type: "text", inputmode: "numeric", maxlength: 6, dir: "ltr", placeholder: "••••••", class: "code-in" });
+    const codeMsg = h("div", { class: "meta" });
+    const sendCode = h("button", { type: "button", class: "ghost", text: tl("📧 ابعت الكود للإيجنت", "📧 Send the code to the agent") });
+    sendCode.onclick = async () => {
+      sendCode.disabled = true; codeMsg.className = "meta"; codeMsg.textContent = t("saving");
+      try {
+        const j = await apiPostJson({ action: "coachCode", id: r.id });
+        codeMsg.className = "meta ok-txt";
+        codeMsg.textContent = j.already ? tl("الكوتشينج ده متأكد قبل كده.", "This coaching is already confirmed.") : tl("اتبعت على إيميل الإيجنت ", "Sent to the agent's email ") + (j.to || "") + tl(". في آخر الجلسة الإيجنت يقولك الكود.", ". At the end of the session the agent tells you the code.");
+        sendCode.textContent = tl("📧 ابعته تاني (نفس الكود)", "📧 Send again (same code)");
+        code.focus();
+      } catch (e) { codeMsg.className = "meta bad-txt"; codeMsg.textContent = e.message; }
+      setTimeout(() => { sendCode.disabled = false; }, 45000);
+    };
+    const codeBox = needCode ? h("div", { class: "card coach-code" },
+      h("b", { text: tl("🔐 إثبات الكوتشينج: كود الإيجنت", "🔐 Proof of coaching: the agent's code") }),
+      h("p", { class: "hint", text: tl("اضغط ابعت الكود في أول الجلسة. الكود بيوصل للإيجنت بس على إيميله، وفي آخر الجلسة يقولهولك وتكتبه هنا. من غيره الكوتشينج مش بيتحفظ.", "Press send at the start of the session. Only the agent receives the code, by email; at the end they tell you and you type it here. The coaching can't be saved without it.") + (isOwner() ? tl(" (الأونر يقدر يحفظ من غير كود، وبيتسجل إنه مش متأكد.)", " (The owner can save without a code; it is then recorded as not confirmed.)") : "") }),
+      h("div", { class: "row" }, sendCode, h("label", {}, tl("الكود", "Code"), code)), codeMsg) : null;
     const close = () => ov.remove();
     const save = h("button", { type: "button", text: t("coach_save") });
     const ov = h("div", { class: "overlay", onclick: (e) => { if (e.target === ov) close(); } }, h("div", { class: "card dialog" },
@@ -1687,12 +1707,15 @@
       missed.length ? h("div", {}, h("b", { text: t("coach_points") }), ...boxes.map(([i, cb]) => h("label", { class: "check" }, cb, (i.kind === "NC" ? "" : "[" + i.kind + "] ") + i.text))) : null,
       h("label", {}, t("coach_note"), note),
       h("label", { class: "check" }, ack, t("coach_ack")),
+      codeBox,
       msg,
       h("div", { class: "row" }, save, h("button", { type: "button", class: "ghost", text: t("cancel"), onclick: close }))));
     save.onclick = async () => {
       const at = new Date(when.value);
       if (isNaN(at) || at.getTime() > Date.now() + 10 * 60000) { msg.className = "msg err"; msg.textContent = t("bad_future"); return; }
       if (at.getTime() < new Date(r.savedAt || r.evalDate || 0).getTime() - 864e5) { msg.className = "msg err"; msg.textContent = t("coach_before_eval"); return; }
+      const typed = code.value.replace(/\D/g, "");
+      if (needCode && typed.length !== 6 && !(isOwner() && !typed)) { msg.className = "msg err"; msg.textContent = t("coach_code_needed"); code.focus(); return; }
       save.disabled = true; msg.className = "msg"; msg.textContent = t("saving");
       const by = settings.who || settings.evaluator || r.evaluator || "", iso = at.toISOString(), stamp = new Date().toISOString();
       const rec = Object.assign({}, r, { coached: true, coachedAt: iso, coachedBy: by, coachPoints: boxes.filter(([, cb]) => cb.checked).map(([i]) => itemKey(i)),
@@ -1702,7 +1725,11 @@
       if (local.some((x) => x.id === rec.id)) store(LS_EVALS, local.map((x) => (x.id === rec.id ? rec : x)));
       const fields = (x) => ({ coachedAt: x.coachedAt, coachedBy: x.coachedBy, coachPoints: x.coachPoints, coachNote: x.coachNote, coachAck: x.coachAck, coachMailedAt: x.coachMailedAt || "" });
       try {
-        if (connected()) await apiPostJson({ action: "saveCoaching", id: rec.id, coaching: fields(rec) });
+        if (connected()) {
+          const j = await apiPostJson({ action: "saveCoaching", id: rec.id, coaching: Object.assign(fields(rec), needCode && typed ? { code: typed } : {}) });
+          if (j && j.record) ["coachVerified", "coachVerifiedAt", "coachCodeSentAt", "coachOverride"].forEach((k) => { if (j.record[k] !== undefined) rec[k] = j.record[k]; });
+          loaded.set(rec.id, rec);
+        }
         let sent = false, pasted = false;
         if (connected() && mailMode() === "auto") {
           try { await apiPostJson({ action: "sendCoaching", id: rec.id }); sent = true; } catch (e) { toast("err", t("email_failed", { e: e.message })); }
@@ -1711,7 +1738,12 @@
         if (sent && connected()) { rec.coachMailedAt = new Date().toISOString(); loaded.set(rec.id, rec); apiPost({ action: "saveCoaching", id: rec.id, coaching: fields(rec) }).catch(() => {}); }
         if (!pasted) toast("ok", "✓ " + t(sent ? "coach_saved_mailed" : "coach_saved", { n: rec.agent }));
         close(); refreshViews();
-      } catch (e) { save.disabled = false; msg.className = "msg err"; msg.textContent = t("save_failed", { e: e.message }); }
+      } catch (e) {
+        loaded.set(r.id, r); save.disabled = false; msg.className = "msg err";
+        const codeErr = ["coach_code_needed", "coach_code_wrong", "coach_code_expired", "coach_code_tries"].some((k) => t(k) === e.message);
+        msg.textContent = codeErr ? e.message : t("save_failed", { e: e.message });
+        if (codeErr) code.focus();
+      }
     };
     document.body.append(ov);
     when.focus();
@@ -1727,7 +1759,7 @@
       (r.coachedBy || r.evaluator || "") + mx(" – فريق الجودة", " – Quality Team"));
     return { subject: mx("📝 ملخص جلسة الكوتشينج – ", "📝 Coaching session summary – ") + dtText(r.coachedAt).slice(0, 10) + " [" + evalIdOf(r) + "]", body: lines.join("\n") };
   }
-  const coachSlaHours = () => Number(teamCfg.coachingSlaHours) || 48;
+  const coachSlaHours = () => Number(teamCfg.coachingSlaHours) || 24;
   const passedSlaHours = () => Number(teamCfg.passedSlaHours) || 48;
   function coachHours(r) {
     const start = new Date(r.savedAt || (r.evalDate ? r.evalDate + "T12:00:00" : "")).getTime();
@@ -1749,7 +1781,8 @@
     const sla = coachSlaHours(), hrs = coachHours(r);
     if (isCoached(r)) {
       const slaTxt = needsCoaching(r) && hrs !== null ? " · " + t(hrs <= sla ? "coach_within_sla" : "coach_late_sla", { h: hrs }) : "";
-      return h("div", { class: "meta ok-txt", text: t("coach_done_tag") + slaTxt });
+      const proof = r.coachVerified ? " · 🔐 " + tl("متأكد بكود الإيجنت", "confirmed by agent code") : teamCfg.coachCode !== "off" && r.coachedAt && r.coachedAt >= "2026-12-01" ? " · " + tl("⚠️ من غير كود", "⚠️ no agent code") : "";
+      return h("div", { class: "meta ok-txt", text: t("coach_done_tag") + slaTxt + proof });
     }
     if (!needsCoaching(r)) return null;
     const over = hrs !== null && hrs > sla;
@@ -2680,13 +2713,14 @@
     const stWord = { c_due: "co_s_c_due", c_late: "co_s_c_late", p_due: "co_s_p_due", p_late: "co_s_p_late", closed: "co_s_closed", refail: "co_s_refail" };
     const head = ["Evaluation ID", "Agent", "Type", "Evaluator", "Call time", "Evaluation saved", "Final", "Critical errors",
       "Coaching due by", "Coaching session at", "Coached by", "Hours to coaching", "Within SLA", "Coaching points", "Agent agreed",
-      "Coaching call ID", "Coaching call time", "Coaching call final", "Coaching call result", "Status"];
+      "Coaching call ID", "Coaching call time", "Coaching call final", "Coaching call result", "Status", "Confirmed by agent code"];
     return [head, ...list.map((r) => {
       const c = coachState(r), due = failStart(r) ? new Date(new Date(failStart(r)).getTime() + c.sla * 36e5) : null;
       return [evalIdOf(r), r.agent || "", purposeLabel(r), r.evaluator || "", whenText(r), dtText(failStart(r)), pct(r.final), r.critical || 0,
         due && !isNaN(due) ? dtText(due.toISOString()) : "", c.coached ? dtText(c.cAt) : "", r.coachedBy || "", c.coached ? c.toCoach : "",
         c.coached ? (c.coachOnTime ? "Yes" : "No") : "", (r.coachPoints || []).join(", "), c.coached ? (r.coachAck === false ? "No" : "Yes") : "",
-        c.fu ? evalIdOf(c.fu) : "", c.fu ? whenText(c.fu) : "", c.fu ? pct(c.fu.final) : "", c.fu ? c.fu.result : "", t(stWord[c.step])];
+        c.fu ? evalIdOf(c.fu) : "", c.fu ? whenText(c.fu) : "", c.fu ? pct(c.fu.final) : "", c.fu ? c.fu.result : "", t(stWord[c.step]),
+        c.coached ? (r.coachVerified ? "Yes " + dtText(r.coachVerifiedAt) : r.coachOverride ? "No (saved by owner)" : "No") : ""];
     })];
   }
   function promiseStats(items) {
@@ -2838,7 +2872,7 @@
   }
   const rfAction = (st) => [
     tl("نضيف. مفيش إجراء.", "Clean. No action."),
-    tl("جلسة كوتشينج خلال 48 ساعة، وبعدها كوتشينج كول.", "Coaching session within 48 hours, then a coaching call."),
+    tl("جلسة كوتشينج خلال 24 ساعة، وبعدها كوتشينج كول.", "Coaching session within 24 hours, then a coaching call."),
     tl("تقييمات زيادة (مثلاً 2 زيادة في الأسبوع) + خطة تحسين مكتوبة (PIP) مع الليدر.", "Extra evaluations (e.g. 2 more a week) + a written improvement plan (PIP) with the team leader."),
     tl("يتشال من المكالمات، ويتعمله ريترينينج وريسيرتيفيكيشن قبل ما يرجع.", "Off the phones: retraining and re-certification before returning."),
     tl("قعدة مع الليدر وHR ومدير الـ CX: فرصة أخيرة أو إنهاء.", "Meeting with the team leader, HR and the CX head: last chance or termination."),
@@ -4436,9 +4470,10 @@
     $("#ownerCard").hidden = !isOwner();
     $("#setTarget").value = teamCfg.monthlyTarget;
     $("#setLeaderWeekly").value = teamCfg.leaderWeekly || 4; $("#setQualityWeekly").value = teamCfg.qualityWeekly || 40;
-    if ($("#setCoachSla")) $("#setCoachSla").value = teamCfg.coachingSlaHours || 48;
+    if ($("#setCoachSla")) $("#setCoachSla").value = teamCfg.coachingSlaHours || 24;
     if ($("#setCountLevel")) { $("#setCountLevel").value = countLevel(); $("#setCountFrom").value = teamCfg.countFrom || ""; }
     if ($("#setPassedSla")) $("#setPassedSla").value = teamCfg.passedSlaHours || 48;
+    if ($("#setCoachCode")) { $("#setCoachCode").value = teamCfg.coachCode === "off" ? "off" : "on"; $("#setQueueEmails").value = teamCfg.queueEmails || ""; }
     $("#setPickMode").value = teamCfg.pickMode === "manual" ? "manual" : "auto";
     const pmSync = () => { const auto = $("#setPickMode").value !== "manual", w = pickWindow(today()); $("#setPickFrom").disabled = $("#setPickTo").disabled = auto; if (auto) { $("#setPickFrom").value = w[0]; $("#setPickTo").value = w[1]; } else { $("#setPickFrom").value = teamCfg.pickFrom || "08:00"; $("#setPickTo").value = teamCfg.pickTo || "18:00"; } };
     $("#setPickMode").onchange = pmSync; pmSync(); $("#setPickDays").value = teamCfg.pickDays || 3;
@@ -4481,7 +4516,7 @@
 
       const sn = $("#setSenderName").value.trim() || "Quality Team";
       const sla = Math.max(1, Math.min(720, Math.round(Number(($("#setCoachSla") || {}).value) || 48)));
-      try { const j = await apiPostJson({ action: "setConfig", config: { countLevel: ($("#setCountLevel") || {}).value || countLevel(), countFrom: ($("#setCountFrom") || {}).value || "", monthlyTarget: n, leaderWeekly: Math.round(Number($("#setLeaderWeekly").value) || 4), qualityWeekly: Math.round(Number($("#setQualityWeekly").value) || 40), coachingSlaHours: sla, passedSlaHours: Math.round(Number(($("#setPassedSla") || {}).value) || 48), pickMode: $("#setPickMode").value === "manual" ? "manual" : "auto", pickFrom: pf, pickTo: pt, pickDays: pd, closedDays: $("#setClosedDays").value.trim(), ccResults: cc.join(", "), ccMode: $("#setCcMode").value === "digest" ? "digest" : "each", mailSend: $("#setMailSend").value === "manual" ? "manual" : "auto", senderName: sn, callsSource: $("#setCallsSource").value.trim() } }); teamCfg = Object.assign(teamCfg, j.config); store("qa_team_cfg", teamCfg); m.className = "msg ok"; m.textContent = t("set_saved"); renderMyWork(); renderDashboard(); }
+      try { const j = await apiPostJson({ action: "setConfig", config: { countLevel: ($("#setCountLevel") || {}).value || countLevel(), countFrom: ($("#setCountFrom") || {}).value || "", monthlyTarget: n, leaderWeekly: Math.round(Number($("#setLeaderWeekly").value) || 4), qualityWeekly: Math.round(Number($("#setQualityWeekly").value) || 40), coachingSlaHours: sla, passedSlaHours: Math.round(Number(($("#setPassedSla") || {}).value) || 48), pickMode: $("#setPickMode").value === "manual" ? "manual" : "auto", pickFrom: pf, pickTo: pt, pickDays: pd, closedDays: $("#setClosedDays").value.trim(), ccResults: cc.join(", "), ccMode: $("#setCcMode").value === "digest" ? "digest" : "each", mailSend: $("#setMailSend").value === "manual" ? "manual" : "auto", senderName: sn, callsSource: $("#setCallsSource").value.trim(), coachCode: ($("#setCoachCode") || {}).value === "off" ? "off" : "on", queueEmails: (($("#setQueueEmails") || {}).value || "").trim() } }); teamCfg = Object.assign(teamCfg, j.config); store("qa_team_cfg", teamCfg); m.className = "msg ok"; m.textContent = t("set_saved"); renderMyWork(); renderDashboard(); }
       catch (e) { m.className = "msg err"; m.textContent = e.message; }
     };
     $("#namesHint").textContent = isOwner() ? t("names_hint") : t("names_hint_ro");
