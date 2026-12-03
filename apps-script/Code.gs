@@ -1770,8 +1770,11 @@ function pulse_(p) {
       const rank = list.findIndex(function (b) { return nameKey_(b.name) === meK; });
       const acc = kbAccess_(me.email);
       const mustM = monthlyQuizPeople_().some(function (n) { return nameKey_(n) === meK; });
+      // Last month's quiz is owed by team leads / Quality always, and by agents who were doing quizzes before this month.
+      const prevM = Utilities.formatDate(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 15), tz, 'yyyy-MM');
+      const owePrev = mustM && mine.mDone.indexOf(prevM) < 0 && (!!staff[meK] || (!!mine.first && mine.first < today.slice(0, 7) + '-01'));
       out.me = { name: me.name, av: avs[meK] || '', staff: !!staff[meK], dash: acc.dash, seeStaff: acc.seeStaff, streak: streak_(mine.dates, today), best: best, points: mine.points, pct: mine.asked ? Math.round(100 * mine.right / mine.asked) : 0,
-        days: mine.dates.length, perfect: mine.perfect, monthlies: mine.monthlies, bestMonthly: mine.bestMonthly, mDone: mine.mDone, first: mine.first, mustM: mustM, rank: rank < 0 ? null : rank + 1,
+        days: mine.dates.length, perfect: mine.perfect, monthlies: mine.monthlies, bestMonthly: mine.bestMonthly, mDone: mine.mDone, first: mine.first, mustM: mustM, owePrev: owePrev, rank: rank < 0 ? null : rank + 1,
         week: mine.dates.filter(function (d) { return d > Utilities.formatDate(new Date(Date.now() - 14 * 864e5), tz, 'yyyy-MM-dd'); }), doneToday: mine.dates.indexOf(today) >= 0 };
     }
   }
@@ -2011,6 +2014,7 @@ function monthlyQuizPeople_() {
 function monthlyMakeup_(now) {
   const tz = Session.getScriptTimeZone(), month = Utilities.formatDate(new Date(now.getFullYear(), now.getMonth() - 1, 15), tz, 'yyyy-MM'), start = Utilities.formatDate(now, tz, 'yyyy-MM') + '-01';
   const rows = quizRows_(), seen = {}, done = {};
+  rosterPeople_().forEach(function (p) { if (isEvalRole_(p.role)) seen[nameKey_(p.name)] = 1; }); // team leads / Quality always owe it
   rows.forEach(function (r) { const k = nameKey_(r.name); if (r.date < start) seen[k] = 1; if (r.kind === 'monthly' && r.period === month) { done[k] = 1; if (r.email) done[r.email] = 1; } });
   const emails = {}; rosterPeople_().forEach(function (p) { emails[nameKey_(p.name)] = String(p.email).toLowerCase(); });
   return { month: month, todo: monthlyQuizPeople_().filter(function (a) { const k = nameKey_(a); return seen[k] && !done[k] && !done[emails[k]]; }) };
