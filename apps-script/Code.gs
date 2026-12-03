@@ -1869,7 +1869,7 @@ function kbMiss_(b) {
   const q = String(b.q || '').replace(/[0-9٠-٩]{5,}/g, '#').replace(/\s+/g, ' ').trim().slice(0, 160);
   if (q.length < 2) return { ok: false, error: 'too_short' };
   const who = b.session ? kbWho_(b.session) : null;
-  const src = b.src === 'noor' ? 'Noor' : 'Search', lang = b.lang === 'en' ? 'en' : 'ar';
+  const src = b.src === 'noor' ? 'Noor' : 'Search' + (/^[a-z:]{3,30}$/.test(String(b.src || '')) && b.src !== 'search' ? ' (' + b.src + ')' : ''), lang = b.lang === 'en' ? 'en' : 'ar';
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try { missSheet_().appendRow([new Date(), q, src, lang, who ? who.email : '']); } finally { lock.releaseLock(); }
   return { ok: true };
