@@ -1769,8 +1769,9 @@ function pulse_(p) {
       }
       const rank = list.findIndex(function (b) { return nameKey_(b.name) === meK; });
       const acc = kbAccess_(me.email);
+      const mustM = monthlyQuizPeople_().some(function (n) { return nameKey_(n) === meK; });
       out.me = { name: me.name, av: avs[meK] || '', staff: !!staff[meK], dash: acc.dash, seeStaff: acc.seeStaff, streak: streak_(mine.dates, today), best: best, points: mine.points, pct: mine.asked ? Math.round(100 * mine.right / mine.asked) : 0,
-        days: mine.dates.length, perfect: mine.perfect, monthlies: mine.monthlies, bestMonthly: mine.bestMonthly, mDone: mine.mDone, first: mine.first, rank: rank < 0 ? null : rank + 1,
+        days: mine.dates.length, perfect: mine.perfect, monthlies: mine.monthlies, bestMonthly: mine.bestMonthly, mDone: mine.mDone, first: mine.first, mustM: mustM, rank: rank < 0 ? null : rank + 1,
         week: mine.dates.filter(function (d) { return d > Utilities.formatDate(new Date(Date.now() - 14 * 864e5), tz, 'yyyy-MM-dd'); }), doneToday: mine.dates.indexOf(today) >= 0 };
     }
   }
@@ -1988,23 +1989,31 @@ function monthlyQuizState_(now) {
   const tz = Session.getScriptTimeZone(), y = now.getFullYear(), m = now.getMonth(), lastDay = new Date(y, m + 1, 0).getDate();
   if (Number(Utilities.formatDate(now, tz, 'd')) < lastDay - 2) return null;
   const month = Utilities.formatDate(now, tz, 'yyyy-MM'), rows = quizRows_().filter(function (r) { return r.kind === 'monthly' && r.period === month; });
-  const ro = readRoster_(), emails = {};
-  rosterPeople_().forEach(function (p) { emails[nameKey_(p.name)] = p.email; });
+  const emails = {}, staff = {};
+  rosterPeople_().forEach(function (p) { emails[nameKey_(p.name)] = p.email; if (isEvalRole_(p.role)) staff[nameKey_(p.name)] = 1; });
   const done = [], todo = [];
-  ro.agents.forEach(function (a) {
+  monthlyQuizPeople_().forEach(function (a) {
     const em = String(emails[nameKey_(a)] || '').toLowerCase();
     const r = rows.filter(function (x) { return nameKey_(x.name) === nameKey_(a) || (em && x.email === em); })[0];
-    if (r) done.push({ name: a, score: r.score, total: r.total }); else todo.push({ name: a, email: emails[nameKey_(a)] || '' });
+    if (r) done.push({ name: a, score: r.score, total: r.total, staff: !!staff[nameKey_(a)] }); else todo.push({ name: a, email: emails[nameKey_(a)] || '' });
   });
   return { month: month, last: Utilities.formatDate(new Date(y, m + 1, 0), tz, 'yyyy-MM-dd'), lastDay: lastDay, done: done, todo: todo };
 }
 // Agents who missed last month's monthly quiz (they did quizzes before this month started) and haven't made it up.
+// Everyone who must do the monthly quiz: agents plus team leads and Quality (Mohamed, 2026-12-03). Not the owner or
+// Chief/Head roles.
+function monthlyQuizPeople_() {
+  const out = readRoster_().agents.slice(), have = {};
+  out.forEach(function (n) { have[nameKey_(n)] = 1; });
+  rosterPeople_().forEach(function (p) { if (isEvalRole_(p.role) && !/owner|chief|head/i.test(p.role) && !have[nameKey_(p.name)]) { have[nameKey_(p.name)] = 1; out.push(p.name); } });
+  return out;
+}
 function monthlyMakeup_(now) {
   const tz = Session.getScriptTimeZone(), month = Utilities.formatDate(new Date(now.getFullYear(), now.getMonth() - 1, 15), tz, 'yyyy-MM'), start = Utilities.formatDate(now, tz, 'yyyy-MM') + '-01';
   const rows = quizRows_(), seen = {}, done = {};
   rows.forEach(function (r) { const k = nameKey_(r.name); if (r.date < start) seen[k] = 1; if (r.kind === 'monthly' && r.period === month) { done[k] = 1; if (r.email) done[r.email] = 1; } });
   const emails = {}; rosterPeople_().forEach(function (p) { emails[nameKey_(p.name)] = String(p.email).toLowerCase(); });
-  return { month: month, todo: readRoster_().agents.filter(function (a) { const k = nameKey_(a); return seen[k] && !done[k] && !done[emails[k]]; }) };
+  return { month: month, todo: monthlyQuizPeople_().filter(function (a) { const k = nameKey_(a); return seen[k] && !done[k] && !done[emails[k]]; }) };
 }
 // 9 am on the last 3 days of the month: a personal reminder to every agent who hasn't done the monthly quiz yet.
 function kbMonthlyReminder_(now) {
@@ -2016,7 +2025,7 @@ function kbMonthlyReminder_(now) {
   const body = mailBox_('🗓️ The monthly quiz is open' + (isLast ? ': today is the last day' : ''),
     '<p style="margin:0 0 8px">The monthly quiz for ' + st.month + ' is open until the end of <b>' + st.last + '</b>: 15 questions, about 5 minutes, <b>one try only</b>.</p>' +
     '<p style="margin:0 0 8px">Open the Knowledge Base, go to the <b>🏆 Quiz</b> tab and press <b>"Start the monthly quiz"</b>.</p>' +
-    '<p style="margin:0;color:#555">' + st.done.length + ' of ' + (st.done.length + st.todo.length) + ' agents have done it so far. Your result counts in this month\'s league.</p>');
+    '<p style="margin:0;color:#555">' + st.done.length + ' of ' + (st.done.length + st.todo.length) + ' team members have done it so far. Your result counts in this month\'s league.</p>');
   to.forEach(function (em) { MailApp.sendEmail({ to: em, name: KB_SENDER, subject: (isLast ? 'Last day: ' : '') + 'Monthly quiz ' + st.month, htmlBody: mailWrap_('Your monthly quiz is waiting 🗓️', body) }); });
   return 'sent to ' + to.length;
 }
@@ -2089,7 +2098,7 @@ function kbLeadsReport() {
   const prac = kbPracticeToday_().n, pk = Object.keys(prac).sort(function (a, b) { return prac[b] - prac[a]; });
   if (pk.length) parts.push(mailBox_('🎮 Practice rounds today (max 2 each)', '<p style="margin:0">' + pk.map(function (k) { return esc_(k) + ' ' + prac[k]; }).join(', ') + '</p><p style="margin:6px 0 0;color:#777;font-size:13px">Practice gives no points; it is extra training on the questions and their own mistakes.</p>'));
   const mst = monthlyQuizState_(now);
-  if (mst) parts.unshift(mailBox_('🗓️ Monthly quiz ' + mst.month + ' (open until ' + mst.last + ')', '<p style="margin:0 0 6px"><b>Done (' + mst.done.length + '):</b> ' + (mst.done.map(function (x) { return esc_(x.name) + ' ' + x.score + '/' + x.total; }).join(', ') || '–') + '</p>' +
+  if (mst) parts.unshift(mailBox_('🗓️ Monthly quiz ' + mst.month + ' (open until ' + mst.last + ')', '<p style="margin:0 0 6px"><b>Done (' + mst.done.length + '):</b> ' + (mst.done.map(function (x) { return esc_(x.name) + (x.staff ? ' ✓' : ' ' + x.score + '/' + x.total); }).join(', ') || '–') + '</p>' +
     '<p style="margin:0"><b>Not yet (' + mst.todo.length + '):</b> ' + (esc_(mst.todo.map(function (x) { return x.name; }).join(', ')) || 'Everyone did it 👏') + '</p><p style="margin:6px 0 0;color:#777;font-size:13px">One try only. Please remind them in the huddle; the knowledge base opens on the quiz for them until they do it.</p>' +
     (function () { const cp = kbCallPassMonth_().n, k = Object.keys(cp).sort(function (a, b) { return cp[b] - cp[a]; }); return k.length ? '<p style="margin:6px 0 0"><b>📞 Used "I\'m on a call" to skip it (10 min each):</b> ' + k.map(function (x) { return esc_(x) + ' ' + cp[x]; }).join(', ') + '</p>' : ''; })()));
   const owe = monthlyMakeup_(now);
