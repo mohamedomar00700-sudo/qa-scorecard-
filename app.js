@@ -2674,6 +2674,110 @@
     return box;
   }
 
+  // ---------- month over month: shared by the dashboard, the Reports page and the quality report Excel ----------
+  // Line colours were checked for colour-blind separation and contrast (light and dark), one per series in a fixed order.
+  const LC_COLORS = { light: ["#2f5aa8", "#0f8f80", "#d97706"], dark: ["#6b93e6", "#1fb5a3", "#d98316"] };
+  const escX = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // Months to show: from the period's start month (at least the 6 months up to its end), never before the first evaluation, at most 24.
+  function momMonths(endDay, startDay, firstDay) {
+    const end = (endDay || today()).slice(0, 7);
+    let start = shiftMonth(end, -5);
+    if (startDay && startDay.slice(0, 7) < start) start = startDay.slice(0, 7);
+    if (firstDay && firstDay.slice(0, 7) > start) start = firstDay.slice(0, 7);
+    if (start > end) start = end;
+    const out = []; for (let m = start; m <= end && out.length < 24; m = shiftMonth(m, 1)) out.push(m);
+    return out.length > 24 ? out.slice(-24) : out;
+  }
+  const momAvg = (l, k) => avg(l.map((r) => r[k]).filter((x) => x !== null && x !== undefined));
+  function momStats(l) {
+    return { n: l.length, fin: momAvg(l, "final"), pass: l.length ? l.filter((r) => r.result === "Pass").length / l.length : null,
+      clean: l.length ? l.filter((r) => !(r.critical > 0)).length / l.length : null, nc: momAvg(l, "ncScore"),
+      eu: momAvg(l, "eu"), bc: momAvg(l, "bc"), cc: momAvg(l, "cc"), aht: ahtOf(l), agents: new Set(l.map((r) => r.agent).filter(Boolean)).size };
+  }
+  const momShort = (ym) => (lang === "en" ? MONTHS_EN : MONTHS_AR)[+ym.slice(5, 7) - 1].slice(0, lang === "en" ? 3 : 20) + " " + ym.slice(2, 4);
+  const ptsTxt = (d) => (d === null || d === undefined || isNaN(d) ? "–" : (d > 0.0005 ? "▲ +" : d < -0.0005 ? "▼ " : "■ ") + Math.round(d * 1000) / 10);
+  // Line chart, one y axis in % (0–100 or tighter), dashed target line, hover column shows every series for that month.
+  // series: [{ name, vals: [0..1 | null] }]. opts.inline = light colours written into the SVG (for the Excel picture).
+  function lineChartSvg(labels, series, opts = {}) {
+    const W = 720, H = 270, L = 44, R = 76, T = 16, B = 34, pw = W - L - R, ph = H - T - B;
+    const dark = !opts.inline && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+    const col = (i) => LC_COLORS[dark ? "dark" : "light"][i % 3];
+    const ink = opts.inline ? "#18213a" : "currentColor", muted = opts.inline ? "#5f6b80" : "var(--muted)", grid = opts.inline ? "#e2e7f0" : "var(--line)", surf = opts.inline ? "#ffffff" : "var(--card)";
+    const all = series.flatMap((s) => s.vals).filter((v) => v !== null && v !== undefined);
+    let lo = all.length ? Math.min(...all, opts.target || 1) : 0; lo = Math.max(0, Math.floor((lo - 0.05) * 10) / 10);
+    const y = (v) => T + ph - ((v - lo) / (1 - lo)) * ph, n = labels.length, x = (i) => L + (n === 1 ? pw / 2 : (i * pw) / (n - 1));
+    let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" class="lc" role="img" direction="ltr" style="direction:ltr" font-family="Segoe UI, Arial, sans-serif" font-size="12">';
+    if (opts.inline) s += '<rect width="' + W + '" height="' + H + '" fill="#ffffff"/>';
+    for (let k = 0; k <= 4; k++) { const v = lo + ((1 - lo) * k) / 4; s += '<line x1="' + L + '" x2="' + (L + pw) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="' + grid + '" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end" fill="' + muted + '">' + Math.round(v * 100) + "%</text>"; }
+    if (opts.target && opts.target > lo) s += '<line x1="' + L + '" x2="' + (L + pw) + '" y1="' + y(opts.target).toFixed(1) + '" y2="' + y(opts.target).toFixed(1) + '" stroke="' + muted + '" stroke-dasharray="5 4" stroke-width="1.2"/><text x="' + (n > 1 ? (x(0) + x(1)) / 2 : L + 6).toFixed(1) + '" y="' + (y(opts.target) - 5).toFixed(1) + '" text-anchor="middle" fill="' + muted + '" font-size="11">' + escX(opts.targetLabel || "Target") + "</text>";
+    labels.forEach((lb, i) => (s += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" fill="' + muted + '">' + escX(lb) + "</text>"));
+    series.forEach((se, si) => {
+      let d = "", pen = false;
+      se.vals.forEach((v, i) => { if (v === null || v === undefined) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); pen = true; });
+      if (d) s += '<path d="' + d + '" fill="none" stroke="' + col(si) + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      se.vals.forEach((v, i) => { if (v !== null && v !== undefined) s += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="4" fill="' + col(si) + '" stroke="' + surf + '" stroke-width="2"/>'; });
+    });
+    // Value of each series at its last month, at the line end (kept apart so labels don't collide).
+    const ends = series.map((se, si) => { let i = se.vals.length - 1; while (i >= 0 && (se.vals[i] === null || se.vals[i] === undefined)) i--; return i < 0 ? null : { si, i, v: se.vals[i], yy: y(se.vals[i]) }; }).filter(Boolean).sort((a, b) => a.yy - b.yy);
+    for (let k = 1; k < ends.length; k++) if (ends[k].yy - ends[k - 1].yy < 14) ends[k].yy = ends[k - 1].yy + 14;
+    ends.forEach((e) => (s += '<rect x="' + (x(e.i) + 8).toFixed(1) + '" y="' + (e.yy - 1.5).toFixed(1) + '" width="8" height="3" rx="1.5" fill="' + col(e.si) + '"/><text x="' + (x(e.i) + 20).toFixed(1) + '" y="' + (e.yy + 4).toFixed(1) + '" fill="' + ink + '" font-weight="600">' + Math.round(e.v * 1000) / 10 + "%</text>"));
+    if (!opts.inline) labels.forEach((lb, i) => {
+      const w = n === 1 ? pw : pw / (n - 1), tip = lb + (opts.counts ? " (" + opts.counts[i] + ")" : "") + "\n" + series.map((se) => se.name + ": " + (se.vals[i] === null || se.vals[i] === undefined ? "–" : Math.round(se.vals[i] * 1000) / 10 + "%")).join("\n");
+      s += '<g class="lc-col"><line class="lc-guide" x1="' + x(i).toFixed(1) + '" x2="' + x(i).toFixed(1) + '" y1="' + T + '" y2="' + (T + ph) + '" stroke="' + muted + '" stroke-width="1"/><rect x="' + (x(i) - w / 2).toFixed(1) + '" y="' + T + '" width="' + w.toFixed(1) + '" height="' + ph + '" fill="transparent"><title>' + escX(tip) + "</title></rect></g>";
+    });
+    return s + "</svg>";
+  }
+  function lineChart(labels, series, opts) {
+    const legend = series.length > 1 ? h("div", { class: "lc-legend" }, ...series.map((se, i) => h("span", { class: "lc-key" }, h("i", { class: "lc-sw lc-s" + i }), se.name))) : null;
+    const box = h("div", { class: "lc-wrap", dir: "ltr" }); box.innerHTML = lineChartSvg(labels, series, opts);
+    return h("div", {}, legend, box);
+  }
+  // SVG → PNG (base64) for ExcelJS pictures.
+  function svgPng(svg, w, hgt) {
+    return new Promise((ok) => {
+      const img = new Image();
+      img.onload = () => { const c = document.createElement("canvas"); c.width = w * 2; c.height = hgt * 2; const g = c.getContext("2d"); g.scale(2, 2); g.drawImage(img, 0, 0, w, hgt); ok(c.toDataURL("image/png").split(",")[1]); };
+      img.onerror = () => ok(null);
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
+  }
+  // The three month-over-month blocks: chart, KPI table with changes, agents × month and most-missed items × month.
+  function momBlocks(list, months, opts = {}) {
+    const inM = (m) => list.filter((r) => callDay(r).slice(0, 7) === m);
+    const S = months.map((m) => momStats(inM(m)));
+    const labels = months.map(momShort);
+    const chart = lineChart(labels, [{ name: tl("متوسط السكور النهائي", "Average final score"), vals: S.map((x) => x.fin) }, { name: tl("نسبة النجاح", "Pass rate"), vals: S.map((x) => x.pass) },
+      { name: tl("من غير أخطاء كريتيكال", "Free of critical errors"), vals: S.map((x) => x.clean) }], { target: PASS, targetLabel: "85%", counts: S.map((x) => x.n) });
+    const d = (k, i) => (i && S[i][k] !== null && S[i - 1][k] !== null ? S[i][k] - S[i - 1][k] : null);
+    const dCell = (v, lowerBetter) => h("td", { class: "num " + (v === null ? "" : (lowerBetter ? v < 0 : v > 0) ? "up" : (lowerBetter ? v > 0 : v < 0) ? "down" : ""), dir: "ltr", text: ptsTxt(v) });
+    const kt = h("table", { class: "mom-table" }, h("tr", {}, [tl("الشهر", "Month"), tl("تقييمات", "Evaluations"), tl("إيجنتس", "Agents"), tl("متوسط النهائي", "Avg final"), tl("التغيير", "Change"), tl("النجاح", "Pass rate"), tl("التغيير", "Change"),
+      tl("من غير كريتيكال", "No critical"), "NC", "EU", "BC", "CC", "AHT"].map((x, i) => h("th", { class: i ? "num" : "", text: x }))));
+    months.forEach((m, i) => { const x = S[i]; kt.append(h("tr", { class: x.n ? "" : "muted" }, h("td", { text: monthLabel(m) }), h("td", { class: "num", text: x.n }), h("td", { class: "num", text: x.agents }),
+      h("td", { class: "num" }, h("b", { text: pct(x.fin) })), dCell(d("fin", i)), h("td", { class: "num", text: pct(x.pass) }), dCell(d("pass", i)),
+      h("td", { class: "num", text: pct(x.clean) }), h("td", { class: "num", text: pct(x.nc) }), h("td", { class: "num", text: pct(x.eu) }), h("td", { class: "num", text: pct(x.bc) }), h("td", { class: "num", text: pct(x.cc) }), h("td", { class: "num", dir: "ltr", text: ahtText(x.aht) }))); });
+    // Agents × month: average final, coloured against the 85% line, last column = change from the month before.
+    const agents = [...new Set(list.filter((r) => months.includes(callDay(r).slice(0, 7))).map((r) => r.agent).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const at = h("table", { class: "mom-table mom-heat" }, h("tr", {}, h("th", { text: t("c_agent") }), ...labels.map((l) => h("th", { class: "num", text: l })), h("th", { class: "num", text: tl("آخر شهر مقابل اللي قبله", "Last vs previous") })));
+    agents.forEach((a) => {
+      const vals = months.map((m) => { const l = inM(m).filter((r) => r.agent === a); return { v: momAvg(l, "final"), n: l.length, c: l.filter((r) => r.critical > 0).length }; });
+      const got = vals.map((x, i) => [x, i]).filter(([x]) => x.v !== null), last = got[got.length - 1], prevV = got[got.length - 2];
+      at.append(h("tr", {}, h("td", { text: a }), ...vals.map((x) => h("td", { class: "num mom-c " + (x.v === null ? "" : x.v >= PASS ? "ok" : "low"), title: x.n ? x.n + " " + tl("تقييم", "evaluations") + (x.c ? " · " + x.c + " " + tl("فيها كريتيكال", "with critical") : "") : "", text: x.v === null ? "–" : pct(x.v) + (x.c ? " ⚠" : "") })),
+        dCell(last && prevV && last[1] === months.length - 1 ? last[0].v - prevV[0].v : null)));
+    });
+    // Most-missed non-critical items (in the whole window) and their miss rate each month.
+    const st = new Map();
+    list.filter((r) => months.includes(callDay(r).slice(0, 7))).forEach((r) => (r.items || []).forEach((it) => {
+      if (it.kind !== "NC" || !it.result || it.result === "N/A") return;
+      const key = r.form + "|" + it.id; if (!st.has(key)) { const def = itemDef(r.form, it); st.set(key, { key, id: it.id, text: (def && L(def, "label")) || it.text, n: 0, miss: 0, m: {} }); }
+      const s = st.get(key), mm = callDay(r).slice(0, 7); s.m[mm] = s.m[mm] || { n: 0, miss: 0 }; s.n++; s.m[mm].n++; if (isMiss(it)) { s.miss++; s.m[mm].miss++; }
+    }));
+    const top = [...st.values()].filter((s) => s.miss).sort((a, b) => b.miss - a.miss).slice(0, opts.items || 8);
+    const it = h("table", { class: "mom-table" }, h("tr", {}, h("th", { text: t("item") }), ...labels.map((l) => h("th", { class: "num", text: l }))));
+    top.forEach((s) => it.append(h("tr", {}, h("td", { text: "N" + s.id + " " + s.text }), ...months.map((m) => { const x = s.m[m]; const r = x && x.n ? x.miss / x.n : null;
+      return h("td", { class: "num heat" + (r === null ? "" : r >= 0.5 ? " h3" : r >= 0.25 ? " h2" : r > 0 ? " h1" : ""), title: x ? x.miss + "/" + x.n : "", text: r === null ? "–" : pct(r) }); }))));
+    return { S, labels, chart, kpi: h("div", { class: "table-wrap" }, kt), agents: agents.length ? h("div", { class: "table-wrap" }, at) : null, items: top.length ? h("div", { class: "table-wrap" }, it) : null };
+  }
+
   function weekStart(d) {
     const t = new Date(d + "T00:00:00");
     if (isNaN(t)) return null;
@@ -3340,7 +3444,7 @@
     renderTargets(all.filter((r) => (!f.agent || r.agent === f.agent)));
 
     lastLists.dashboard = recs;
-    const ids = ["#dbKpis", "#dbTrend", "#dbAgentsChart", "#dbAgents", "#dbItems", "#dbCrit", "#dbSections", "#dbEvaluators"];
+    const ids = ["#dbKpis", "#dbMonthly", "#dbTrend", "#dbAgentsChart", "#dbAgents", "#dbItems", "#dbCrit", "#dbSections", "#dbEvaluators"];
     if (!recs.length) {
       ids.forEach((i) => ($(i).innerHTML = ""));
       $("#dbKpis").append(h("div", { class: "empty", text: all.length ? t("db_nomatch") : t("db_empty") }));
@@ -3372,6 +3476,18 @@
     section("#dbKpis", t("overview"), null, h("div", { class: "tiles db-tiles" }, tiles));
     renderCopcAlerts("#dbAlerts", recs, all);
     if (f.level === "program") $("#dbCoverage").hidden = true; else renderCoverage("#dbCoverage", all, f.agent || "");
+
+    // Month over month (other filters apply; months = the period's months, at least the last 6, from the first evaluation on).
+    {
+      const months = momMonths(to && to < today() ? to : today(), from, base.map(callDay).filter(Boolean).sort()[0]);
+      const M = momBlocks(base, months);
+      section("#dbMonthly", tl("شهر بشهر", "Month over month"), tl("كل شهر بتاريخ المكالمة، بنفس الفلاتر اللي فوق (المستوى، الإيجنت، المقيّم، الفورم). وقّف على أي شهر في التشارت تشوف أرقامه. ▲ ▼ = التغيير بالنقط عن الشهر اللي قبله.",
+        "Each month by call date, with the filters above (level, agent, evaluator, form). Hover a month on the chart for its numbers. ▲ ▼ = change in points from the month before."),
+        M.chart, M.kpi,
+        h("div", { class: "mom-two" },
+          h("div", {}, h("h3", { text: tl("الإيجنتس شهر بشهر (متوسط النهائي)", "Agents month by month (average final)") }), h("p", { class: "hint", text: tl("أخضر = 85% أو أكتر، أحمر = أقل. ⚠ = فيه تقييم بخطأ كريتيكال.", "Green = 85% or more, red = below. ⚠ = has an evaluation with a critical error.") }), M.agents || h("div", { class: "empty", text: t("none_yet") })),
+          h("div", {}, h("h3", { text: tl("أكتر البنود غلط شهر بشهر", "Most missed items month by month") }), h("p", { class: "hint", text: tl("نسبة الغلط في البند كل شهر، علشان تشوف الكوتشينج جاب نتيجة ولا لأ.", "How often each item was missed each month, to see whether coaching worked.") }), M.items || h("div", { class: "empty", text: t("no_missed") }))));
+    }
 
     // Trend by month-week: the last 8 weeks up to the end of the period (other filters apply, dates don't).
     const endDay = to && to < today() ? to : today();
@@ -3457,12 +3573,14 @@
 
   // ---------- reports: pick period, filters and sections, then download as PDF or Excel ----------
   const LS_REPORT = "qa_report";
-  const RP_SECTIONS = ["summary", "pareto", "categories", "agents", "matrix", "trend", "types", "critlog", "evaluators", "coaching"];
-  const RP_DEFAULT = ["summary", "pareto", "categories", "agents", "matrix", "trend", "critlog"];
+  const RP_SECTIONS = ["summary", "monthly", "pareto", "categories", "agents", "matrix", "trend", "types", "critlog", "evaluators", "coaching"];
+  const RP_DEFAULT = ["summary", "monthly", "pareto", "categories", "agents", "matrix", "trend", "critlog"];
   let rpState = Object.assign({ preset: "month", secs: RP_DEFAULT.slice() }, store(LS_REPORT) || {});
+  // New section (2026-12-09): switch it on once for people who saved their choices before it existed.
+  if (!rpState.momAdded) { rpState.momAdded = 1; if (!rpState.secs.includes("monthly")) rpState.secs = RP_SECTIONS.filter((x) => x === "monthly" || rpState.secs.includes(x)); store(LS_REPORT, rpState); }
   // Short Excel sheet names (Excel allows 31 characters).
   const RP_SHEET = {};
-  const rpSheetNames = () => { const n = { summary: "Summary", pareto: "Most missed (Pareto)", categories: "By category", agents: "Agents", matrix: "Agent x attribute", trend: "Weekly trend", types: "By type & outcome", critlog: "Critical errors", evaluators: "Evaluators", coaching: "Coaching focus" };
+  const rpSheetNames = () => { const n = { summary: "Summary", monthly: "Month over month", pareto: "Most missed (Pareto)", categories: "By category", agents: "Agents", matrix: "Agent x attribute", trend: "Weekly trend", types: "By type & outcome", critlog: "Critical errors", evaluators: "Evaluators", coaching: "Coaching focus" };
     RP_SECTIONS.forEach((k) => (RP_SHEET[t("rp_s_" + k)] = n[k])); };
   const isMiss = (i) => i.result === "Not met" || i.result === "Error";
   function rpRange(p) {
@@ -3552,6 +3670,14 @@
           row(t("rp_evals"), S.n, P && P.n), row(t("rp_avg"), S.avg, P && P.avg, true), row(t("rp_pass"), S.pass, P && P.pass, true), row(t("rp_nc"), S.nc, P && P.nc, true),
           row(t("cc_acc"), S.cc, P && P.cc, true), row(t("eu_acc"), S.eu, P && P.eu, true), row(t("bc_acc"), S.bc, P && P.bc, true), row(t("rp_withcrit"), S.crit, P && P.crit, false, true),
           ["AHT (mm:ss)", ahtText(S.aht), P ? ahtText(P.aht) : "–", !P || S.aht === null || P.aht === null ? "–" : (S.aht - P.aht > 0 ? "+" : "") + (S.aht - P.aht) + "s"]], [1, 2, 3])));
+    }
+    if (on("monthly")) {
+      // Months of the chosen period (at least the 6 up to its end), with the same filters; dates only pick the months.
+      const pool = pick("", f.to), months = momMonths(f.to && f.to < today() ? f.to : today(), f.from, pool.map(callDay).filter(Boolean).sort()[0]);
+      const M = momBlocks(pool, months);
+      out.append(rpCard(t("rp_s_monthly"), tl("كل شهر بتاريخ المكالمة بنفس الفلاتر. ▲ ▼ = التغيير بالنقط عن الشهر اللي قبله.", "Each month by call date with the same filters. ▲ ▼ = change in points from the month before."),
+        M.chart, M.kpi, M.agents ? h("h3", { text: tl("الإيجنتس شهر بشهر (متوسط النهائي)", "Agents month by month (average final)") }) : null, M.agents,
+        M.items ? h("h3", { text: tl("أكتر البنود غلط شهر بشهر", "Most missed items month by month") }) : null, M.items));
     }
     if (on("pareto")) {
       const missed = items.filter((s) => s.miss).sort((a, b) => b.miss - a.miss || b.miss / b.n - a.miss / a.n);
@@ -3999,6 +4125,39 @@
       const r = sp.addRow([a, L.length, ...D.cols.map((c) => fin(mine(c.live))), fin(L), P.length, fin(P), L.reduce((x, y) => x + (y.critical || 0), 0), ahtText(ahtOf(L.concat(P)))].map((v) => (v === null || v === undefined ? "-" : v)));
       r.eachCell((c, i) => { if (i === 1) { body(c, WHITE); c.alignment = { horizontal: "left" }; } else body(c, LIGHT, pctCols.has(i) && typeof c.value === "number" ? PCT : undefined); });
     });
+
+    // Month over month: the same report figures for each month (at least the 6 up to the report's end), with a chart picture.
+    {
+      const firstDay = allRecords().filter((r) => !r.test).map(callDay).filter(Boolean).sort()[0];
+      const months = momMonths(D.to, D.from, firstDay);
+      const MD = months.map((m) => { const e = monthEnd(m) < today() ? monthEnd(m) : today(); return qualityReportData(m + "-01", e < m + "-01" ? m + "-01" : e); });
+      const mm = wb.addWorksheet("Month over month", { views: [{ showGridLines: false, state: "frozen", xSplit: 1 }] });
+      mm.columns = [{ width: 40 }, ...months.map(() => ({ width: 12 }))];
+      mm.mergeCells(1, 1, 1, months.length + 1); { const c = mm.getCell(1, 1); c.value = "Month over month · " + monthLabelEn(months[0]) + " to " + monthLabelEn(months[months.length - 1]) + " (by call date; the current month up to today)"; head(c); c.font = { bold: true, size: 13, color: { argb: WHITE } }; }
+      const mh = mm.addRow(["Month", ...months.map((m) => monthLabelEn(m).replace(/^(\w{3})\w*/, "$1"))]); mh.eachCell(head);
+      const mrow = (label, vals, fmt, opts = {}) => { const r = mm.addRow([label, ...vals.map((v) => (v === null || v === undefined || (typeof v === "number" && isNaN(v)) ? "-" : v))]);
+        r.eachCell((c, i) => { if (i === 1) { head(c); c.alignment = { horizontal: "left", vertical: "middle" }; return; } body(c, LIGHT, typeof c.value === "number" ? fmt : undefined);
+          const v = vals[i - 2]; if (opts.pass && typeof v === "number") c.font = { bold: true, color: { argb: v >= PASS ? "FF1E7B45" : "FFB42318" } }; }); };
+      const sec = (title) => { const r = mm.addRow([title]); mm.mergeCells(r.number, 1, r.number, months.length + 1); head(r.getCell(1)); r.getCell(1).alignment = { horizontal: "left" }; };
+      const qF = (Dm) => { const qT = Dm.cols.reduce((x, c) => x + Math.round(Dm.qWeek * c.wk), 0), lT = Dm.cols.reduce((x, c) => x + Math.round(Dm.perAgent * (Dm.agents.length || 0) * (Dm.leaders.length || 1) * c.wk), 0), lN = Dm.cols.reduce((x, c) => x + Dm.capped(c.live, c.pieces), 0);
+        return { qT, qN: Dm.prog.length, lT, lN, P: qualityFigures(Dm.prog), A: qualityFigures(Dm.live), B: qualityFigures(Dm.prog.concat(Dm.live)), fail: Dm.failed.length, done: Dm.done.length, onTime: Dm.onTime.length }; };
+      const Q = MD.map(qF), r2 = (a, b) => (b ? a / b : null);
+      sec("Adherence");
+      mrow("QA monitored calls (Program level)", Q.map((q) => q.qN)); mrow("QA target", Q.map((q) => q.qT)); mrow("% QA achievement", Q.map((q) => r2(q.qN, q.qT)), PCT);
+      mrow("TL monitored calls (capped per agent per week)", Q.map((q) => q.lN)); mrow("TL target", Q.map((q) => q.lT)); mrow("% TL achievement", Q.map((q) => r2(q.lN, q.lT)), PCT);
+      sec("Quality");
+      mrow("Program level average final", Q.map((q) => q.P.avg), PCT, { pass: true }); mrow("Agent level average final", Q.map((q) => q.A.avg), PCT, { pass: true });
+      mrow("Program level evaluations", Q.map((q) => q.P.n)); mrow("Agent level evaluations", Q.map((q) => q.A.n));
+      mrow("% End user critical accuracy", Q.map((q) => q.B.euA), PCT); mrow("% Business critical accuracy", Q.map((q) => q.B.bcA), PCT); mrow("% Compliance critical accuracy", Q.map((q) => q.B.ccA), PCT); mrow("% Non-critical accuracy", Q.map((q) => q.B.ncA), PCT);
+      mrow("AHT of evaluated calls (mm:ss)", Q.map((q) => ahtText(q.B.aht)));
+      sec("Coaching");
+      mrow("Failed transactions", Q.map((q) => q.fail)); mrow("Coaching fulfillment %", Q.map((q) => r2(q.done, q.fail)), PCT); mrow("Coaching on time %", Q.map((q) => r2(q.onTime, q.fail)), PCT);
+      const S = months.map((m, i) => momStats(MD[i].prog.concat(MD[i].live)));
+      const png = await svgPng(lineChartSvg(months.map((m) => monthLabelEn(m).replace(/^(\w{3})\w*( \d\d)(\d\d)/, "$1 $3")), [{ name: "Average final score", vals: S.map((x) => x.fin) }, { name: "Pass rate", vals: S.map((x) => x.pass) }, { name: "Free of critical errors", vals: S.map((x) => x.clean) }], { inline: true, target: PASS, targetLabel: "85%" }), 720, 270);
+      const at = mm.rowCount + 2;
+      const lg = mm.getCell(at, 1); lg.value = "Chart (Program + Agent level): blue = average final score, green = pass rate, orange = evaluations free of critical errors; dashed line = 85%."; lg.font = { italic: true, size: 9, color: { argb: "FF555555" } };
+      if (png) mm.addImage(wb.addImage({ base64: png, extension: "png" }), { tl: { col: 0, row: at }, ext: { width: 720, height: 270 } });
+    }
 
     // Raw data
     const rd = wb.addWorksheet("Raw Data", { views: [{ state: "frozen", ySplit: 1 }] });
