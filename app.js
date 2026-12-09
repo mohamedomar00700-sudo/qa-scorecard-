@@ -1834,8 +1834,7 @@
     if ($("#recSearch") && /@/.test($("#recSearch").value)) $("#recSearch").value = "";
     const f = { ev: $("#recEvaluator").value, ag: $("#recAgent").value, p: $("#recPurpose").value, tag: $("#recTag").value, m: $("#recMethod").value, sel: $("#recSel").value, q: $("#recSearch").value.trim().toLowerCase(), per: ($("#recPeriod") || {}).value || "" };
     let [pFrom, pTo] = f.per ? periodRange(f.per) : ["", ""];
-    if ($("#recFrom") && $("#recFrom").value) pFrom = $("#recFrom").value;
-    if ($("#recTo") && $("#recTo").value) pTo = $("#recTo").value;
+    if ($("#recFrom") && $("#recTo")) { pFrom = $("#recFrom").value; pTo = $("#recTo").value; if (f.per && !pFrom && !pTo) { [pFrom, pTo] = periodRange(f.per); $("#recFrom").value = pFrom; $("#recTo").value = pTo; } }
     const qd = f.q.replace(/[^\d]/g, "");
     const recs = all.filter((r) => (!f.ev || r.evaluator === f.ev) && (!f.ag || r.agent === f.ag) &&
       (!f.p || (f.p === "test" ? r.test : !r.test && purposeOf(r) === f.p)) && (!f.tag || r.callTag === f.tag) && (!f.m || (r.method || "recording") === f.m) && (!f.sel || (f.sel === "unsent" ? mailUnsent(r) : f.sel === "uncoached" ? (needsCoaching(r) && !isCoached(r)) : f.sel === "coached" ? isCoached(r) : selectionOf(r) === f.sel)) &&
@@ -2914,7 +2913,7 @@
     const out = $("#coOut"); if (!out) return;
     renderRepeatFailure();
     const all = allRecords().filter((r) => !r.test);
-    const days = Number($("#coPeriod").value) || 30, since = addDays(today(), -days);
+    const days = $("#coPeriod").value === "all" ? 0 : Number($("#coPeriod").value) || 30, since = days ? addDays(today(), -days) : "";
     const failed = all.filter((r) => needsCoaching(r) && String(failStart(r)).slice(0, 10) >= since);
     const agents = [...new Set(failed.map((r) => r.agent).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     const ag = $("#coAgent"), prev = ag.value;
@@ -3310,8 +3309,10 @@
     renderKbQuiz();
     dbControls();
     const qb = $("#dbQualityReport");
-    if (qb) { const ym = dbRefMonth(); qb.textContent = "📊 " + tl("ريبورت الجودة الشهري (Excel) · ", "Monthly quality report (Excel) · ") + monthLabel(ym);
-      qb.onclick = async () => { qb.disabled = true; try { await exportQualityReport(dbRefMonth()); } finally { qb.disabled = false; } }; }
+    if (qb) { const [qf, qt] = dbRange(), sameM = qf && qt && qf.slice(0, 7) === qt.slice(0, 7) && qf.endsWith("-01") && qt === monthEnd(qf.slice(0, 7));
+      qb.textContent = "📊 " + tl("ريبورت الجودة (Excel) · ", "Quality report (Excel) · ") + (sameM ? monthLabel(qf.slice(0, 7)) : !qf && !qt ? tl("كل الفترات", "All time") : (qf ? fmtDay(qf) + " " + qf.slice(0, 4) : "…") + (lang === "en" ? " → " : " ← ") + (qt ? fmtDay(qt) + " " + qt.slice(0, 4) : "…"));
+      qb.title = tl("بنفس التواريخ المختارة فوق: شهر واحد = أسابيع الشهر، أكتر من شهر = عمود لكل شهر + الإجمالي", "Uses the dates picked above: one month = its weeks, longer = a column per month + total");
+      qb.onclick = async () => { qb.disabled = true; try { const [a, b] = dbRange(); await exportQualityReport(a, b); } finally { qb.disabled = false; } }; }
     const all = allRecords();
     fillSelect($("#dbAgent"), [...new Set(all.map((r) => r.agent).filter(Boolean))].sort(), t("f_all_agents"));
     fillSelect($("#dbEvaluator"), [...new Set(all.map((r) => r.evaluator).filter(Boolean))].sort(), t("f_all_evaluators"));
@@ -3376,8 +3377,10 @@
     const endDay = to && to < today() ? to : today();
     let [wym, ww] = [endDay.slice(0, 7), mWeekOf(endDay)];
     const wkList = [];
-    for (let i = 0; i < 8; i++) { wkList.unshift([wym, ww]); [wym, ww] = prevMWeek(wym, ww); }
-    section("#dbTrend", tl("الاتجاه الأسبوعي", "Weekly trend"), tl("متوسط السكور النهائي لكل أسبوع (آخر 8 أسابيع لحد آخر الفترة). الخط = 85%.", "Average final score per week (last 8 weeks up to the period's end). Line = 85%."),
+    // At least the last 8 weeks; a longer period (3 months, all time, custom) shows every week from its start (up to a year).
+    const startDay = from || recs.map(callDay).filter(Boolean).sort()[0] || endDay;
+    for (let i = 0; i < 52; i++) { if (i >= 8 && mWeekRange(wym, ww)[1] < startDay) break; wkList.unshift([wym, ww]); [wym, ww] = prevMWeek(wym, ww); }
+    section("#dbTrend", tl("الاتجاه الأسبوعي", "Weekly trend"), tl("متوسط السكور النهائي لكل أسبوع (آخر 8 أسابيع على الأقل، أو الفترة كلها لو أطول). الخط = 85%.", "Average final score per week (at least the last 8 weeks, or the whole period when longer). Line = 85%."),
       bars(wkList.map(([m, w]) => {
         const [a, b] = mWeekRange(m, w), l = base.filter(inR(a, b)), v = fin(l);
         return { label: monthLabel(m).split(" ")[0] + " · " + wkName(w) + " (" + l.length + ")", value: v || 0, display: l.length ? pct(v) : "–", flag: l.length && v < PASS, title: t("trend_tip", { n: l.length, p: pct(passOf(l)) }) };
@@ -3851,28 +3854,49 @@
     return { n, eu, bc, cc, nc: ncMiss, euA: n ? 1 - eu / n : null, bcA: n ? 1 - bc / n : null, ccA: n ? 1 - cc / n : null, ncA: ncItems ? 1 - ncMiss / ncItems : null,
       avg: avg(list.map((r) => r.final).filter((x) => x !== null && x !== undefined)), aht: ahtOf(list) };
   }
-  function qualityReportData(ym) {
-    const all = allRecords().filter((r) => !r.test && callDay(r).slice(0, 7) === ym);
+  // The report follows the dashboard's dates: one month = its 4 month-weeks + MTD (Hussein's layout);
+  // a longer range (several months, last 3 months, all time) = one column per month + Total.
+  // A column is made of month-week pieces, so the leaders' "4 per agent a week" cap and the weekly targets stay per week;
+  // a week only partly inside the chosen dates gets that share of its target.
+  function qualityReportData(from, to) {
+    const base = allRecords().filter((r) => !r.test && callDay(r));
+    const days = base.map(callDay).sort();
+    from = from || days[0] || today(); to = to || (days.length && days[days.length - 1] > today() ? days[days.length - 1] : today());
+    if (to < from) to = from;
+    const all = base.filter((r) => callDay(r) >= from && callDay(r) <= to);
     const prog = all.filter((r) => purposeOf(r) === "program"), live = all.filter((r) => purposeOf(r) === "live");
-    const agents = (roster.agents || []).slice().sort((a, b) => a.localeCompare(b));
+    const agents = [...new Set([...(roster.agents || []), ...prog.concat(live).map((r) => r.agent).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
     const perAgent = Number(teamCfg.leaderWeekly) || 4, qWeek = Number(teamCfg.qualityWeekly) || 40;
-    const weeks = [1, 2, 3, 4].map((w) => { const [a, b] = mWeekRange(ym, w); const inW = (r) => callDay(r) >= a && callDay(r) <= b; return { w, a, b, prog: prog.filter(inW), live: live.filter(inW) }; });
+    const dayN = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5) + 1;
+    const pieces = (a0, b0) => { const out = []; let ym = a0.slice(0, 7);
+      while (ym <= b0.slice(0, 7)) { for (let w = 1; w <= 4; w++) { const [wa, wb] = mWeekRange(ym, w), a = wa > a0 ? wa : a0, b = wb < b0 ? wb : b0; if (a <= b) out.push({ a, b, frac: dayN(a, b) / dayN(wa, wb) }); } ym = shiftMonth(ym, 1); }
+      return out; };
+    const inAB = (a, b) => (r) => callDay(r) >= a && callDay(r) <= b;
+    const oneMonth = from.slice(0, 7) === to.slice(0, 7);
+    const cols = [];
+    if (oneMonth) { const ym = from.slice(0, 7); for (let w = 1; w <= 4; w++) { const [wa, wb] = mWeekRange(ym, w), a = wa > from ? wa : from, b = wb < to ? wb : to; if (a <= b || (from === ym + "-01" && to === monthEnd(ym))) cols.push({ label: "Week " + w, a, b }); } }
+    else for (let ym = from.slice(0, 7); ym <= to.slice(0, 7); ym = shiftMonth(ym, 1)) { const a = ym + "-01" > from ? ym + "-01" : from, b = monthEnd(ym) < to ? monthEnd(ym) : to; cols.push({ label: monthLabelEn(ym).replace(/^(\w{3})\w*/, "$1"), a, b }); }
+    cols.forEach((c) => { c.pieces = c.a <= c.b ? pieces(c.a, c.b) : []; c.wk = c.pieces.reduce((x, p) => x + p.frac, 0); c.prog = prog.filter(inAB(c.a, c.b)); c.live = live.filter(inAB(c.a, c.b)); });
     const leaders = leaderNames(live);
-    // Each leader: up to perAgent per agent counts (extra evaluations of one agent don't make up for another).
-    const cappedL = (l, ld) => agents.reduce((x, a) => x + Math.min(perAgent, l.filter((r) => nameKey(r.agent) === nameKey(a) && nameKey(r.evaluator) === nameKey(ld)).length), 0);
-    const capped = (l) => (leaders.length ? leaders.reduce((x, ld) => x + cappedL(l, ld), 0) : 0);
+    // Each leader: up to perAgent per agent per week counts (extra evaluations of one agent don't make up for another).
+    const cappedL = (l, ld, ps) => (ps || pieces(from, to)).reduce((x, p) => { const lw = l.filter(inAB(p.a, p.b)); return x + agents.reduce((y, a) => y + Math.min(perAgent, lw.filter((r) => nameKey(r.agent) === nameKey(a) && nameKey(r.evaluator) === nameKey(ld)).length), 0); }, 0);
+    const capped = (l, ps) => (leaders.length ? leaders.reduce((x, ld) => x + cappedL(l, ld, ps), 0) : 0);
     const sla = (Number(teamCfg.coachingSlaHours) || 48) * 36e5;
     const failed = all.filter(needsCoaching), done = failed.filter(isCoached);
     const onTime = done.filter((r) => coachTime(r) && coachTime(r) - (new Date(r.savedAt).getTime() || 0) <= sla);
-    const monthEndDay = monthEnd(ym);
-    const status = (a) => { const cd = (agentCertInfo(a, allRecords()) || {}).certDate || ""; return cd && cd >= addDays(monthEndDay, -30) ? "New" : "Old"; };
+    const status = (a) => { const cd = (agentCertInfo(a, allRecords()) || {}).certDate || ""; return cd && cd >= addDays(to, -30) ? "New" : "Old"; };
     const ext = (a) => { const r = all.filter((x) => nameKey(x.agent) === nameKey(a) && x.callExt).pop(); return r ? r.callExt : ""; };
-    return { ym, all, prog, live, agents, perAgent, qWeek, weeks, capped, cappedL, leaders, failed, done, onTime, status, ext };
+    const fullMonth = oneMonth && from === from.slice(0, 7) + "-01" && to === monthEnd(from.slice(0, 7));
+    const title = fullMonth ? monthLabelEn(from.slice(0, 7)) : fmtDayEn(from) + " to " + fmtDayEn(to);
+    const fileTag = fullMonth ? from.slice(0, 7) : from + "_to_" + to;
+    return { from, to, oneMonth, title, fileTag, totLabel: fullMonth ? "MTD" : "Total", all, prog, live, agents, perAgent, qWeek, cols, capped, cappedL, leaders, failed, done, onTime, status, ext };
   }
-  async function exportQualityReport(ym) {
+  const fmtDayEn = (d) => +d.slice(8, 10) + " " + monthLabelEn(d.slice(0, 7));
+  async function exportQualityReport(from, to) {
     let EJ;
     try { EJ = await loadExcelJs(); } catch (e) { alert(t("xlsx_failed")); return; }
-    const D = qualityReportData(ym), wb = new EJ.Workbook();
+    const D = qualityReportData(from, to), wb = new EJ.Workbook();
+    const NC = D.cols.length, colL = (i) => String.fromCharCode(67 + i), lastL = colL(NC); // C.. = periods, then MTD/Total
     wb.creator = "QA Scorecard"; wb.created = new Date();
     const NAVY = "FF4F81BD", LIGHT = "FFDCE6F1", MID = "FFA7BFDE", WHITE = "FFFFFFFF";
     const border = { top: { style: "thin", color: { argb: "FF9DB3D6" } }, left: { style: "thin", color: { argb: "FF9DB3D6" } }, bottom: { style: "thin", color: { argb: "FF9DB3D6" } }, right: { style: "thin", color: { argb: "FF9DB3D6" } } };
@@ -3880,32 +3904,32 @@
     const body = (c, fill, fmt) => { c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fill || LIGHT } }; c.alignment = { vertical: "middle", horizontal: "center" }; c.border = border; if (fmt) c.numFmt = fmt; };
     const PCT = "0.0%";
     const ws = wb.addWorksheet("Dashboard", { views: [{ showGridLines: false }] });
-    ws.columns = [{ width: 3 }, { width: 42 }, { width: 13 }, { width: 13 }, { width: 13 }, { width: 13 }, { width: 13 }];
-    ws.mergeCells("B1:G2"); const t1 = ws.getCell("B1"); t1.value = "Quality Performance Dashboard · " + monthLabelEn(ym); head(t1); t1.font = { bold: true, size: 16, color: { argb: WHITE } };
+    ws.columns = [{ width: 3 }, { width: 42 }, ...D.cols.map(() => ({ width: 13 })), { width: 13 }];
+    ws.mergeCells("B1:" + lastL + "2"); const t1 = ws.getCell("B1"); t1.value = "Quality Performance Dashboard · " + D.title; head(t1); t1.font = { bold: true, size: 16, color: { argb: WHITE } };
     let row = 4;
-    const weekHdr = () => { const r = ws.getRow(row++); ["Week", "Week 1", "Week 2", "Week 3", "Week 4", "MTD"].forEach((v, i) => { const c = r.getCell(i + 2); c.value = v; head(c); }); };
-    const section = (title) => { ws.mergeCells("B" + row + ":G" + row); const c = ws.getCell("B" + row); c.value = title; head(c); c.font = { bold: true, size: 12, color: { argb: WHITE } }; row++; weekHdr(); };
+    const weekHdr = () => { const r = ws.getRow(row++); [D.oneMonth ? "Week" : "Month", ...D.cols.map((c) => c.label), D.totLabel].forEach((v, i) => { const c = r.getCell(i + 2); c.value = v; head(c); }); };
+    const section = (title) => { ws.mergeCells("B" + row + ":" + lastL + row); const c = ws.getCell("B" + row); c.value = title; head(c); c.font = { bold: true, size: 12, color: { argb: WHITE } }; row++; weekHdr(); };
     const line = (label, vals, fmt, fill) => { const r = ws.getRow(row++); const c0 = r.getCell(2); c0.value = label; head(c0); c0.alignment = { horizontal: "left", vertical: "middle" };
-      vals.forEach((v, i) => { const c = r.getCell(i + 3); c.value = v === null || v === undefined || (typeof v === "number" && isNaN(v)) ? "-" : v; body(c, fill || (i === 4 ? MID : LIGHT), typeof v === "number" ? fmt : undefined); if (i === 4) c.font = { bold: true }; }); };
+      vals.forEach((v, i) => { const c = r.getCell(i + 3); c.value = v === null || v === undefined || (typeof v === "number" && isNaN(v)) ? "-" : v; body(c, fill || (i === NC ? MID : LIGHT), typeof v === "number" ? fmt : undefined); if (i === NC) c.font = { bold: true }; }); };
     const sum = (a) => a.reduce((x, y) => x + y, 0), ratio = (a, b) => (b ? a / b : null);
     // Quality adherence
     section("Quality Adherence (Program level · Quality team)");
-    const qT = D.weeks.map(() => D.qWeek), qN = D.weeks.map((w) => w.prog.length);
+    const qT = D.cols.map((c) => Math.round(D.qWeek * c.wk)), qN = D.cols.map((c) => c.prog.length);
     line("QA Monitoring Target", [...qT, sum(qT)]);
     line("No. of Monitored Calls QA", [...qN, sum(qN)]);
     line("% QA Monitoring Achievement", [...qN.map((n, i) => ratio(n, qT[i])), ratio(sum(qN), sum(qT))], PCT);
     row++;
     section("Operation Adherence (Agent level · team leaders)");
-    const lT = D.weeks.map(() => D.perAgent * (D.agents.length || 0) * (D.leaders.length || 1)), lN = D.weeks.map((w) => D.capped(w.live)), lAll = D.weeks.map((w) => w.live.length);
+    const lT = D.cols.map((c) => Math.round(D.perAgent * (D.agents.length || 0) * (D.leaders.length || 1) * c.wk)), lN = D.cols.map((c) => D.capped(c.live, c.pieces)), lAll = D.cols.map((c) => c.live.length);
     line("TL Monitoring Target", [...lT, sum(lT)]);
     line("No. of Monitored Calls TL (each leader counted up to " + D.perAgent + " per agent)", [...lN, sum(lN)]);
-    D.leaders.forEach((ld) => { const t1 = D.perAgent * (D.agents.length || 0), n1 = D.weeks.map((w) => D.cappedL(w.live, ld)); line("  " + ld + " (target " + t1 + " a week)", [...n1, sum(n1)]); });
+    D.leaders.forEach((ld) => { const t1 = D.perAgent * (D.agents.length || 0), n1 = D.cols.map((c) => D.cappedL(c.live, ld, c.pieces)); line("  " + ld + " (target " + t1 + " a week)", [...n1, sum(n1)]); });
     line("% TL Monitoring Achievement", [...lN.map((n, i) => ratio(n, lT[i])), ratio(sum(lN), sum(lT))], PCT);
     line("All Agent level evaluations (no cap)", [...lAll, sum(lAll)]);
     row++;
     const figs = (title, key) => {
       section(title);
-      const F = D.weeks.map((w) => qualityFigures(w[key])), M = qualityFigures(key === "prog" ? D.prog : D.live);
+      const F = D.cols.map((c) => qualityFigures(c[key])), M = qualityFigures(key === "prog" ? D.prog : D.live);
       const all5 = (fn) => [...F.map(fn), fn(M)];
       line("# Evaluations", all5((x) => x.n));
       line("# End user Critical Errors", all5((x) => x.eu));
@@ -3923,8 +3947,8 @@
     figs("Program Level Quality Figures", "prog");
     figs("Agent Level Quality Figures", "live");
     // Coaching
-    ws.mergeCells("B" + row + ":G" + row); { const c = ws.getCell("B" + row); c.value = "Coaching Fulfillment"; head(c); c.font = { bold: true, size: 12, color: { argb: WHITE } }; } row++;
-    const kv = (k, v, fmt) => { const r = ws.getRow(row); const c0 = r.getCell(2); c0.value = k; head(c0); c0.alignment = { horizontal: "left", vertical: "middle" }; ws.mergeCells("C" + row + ":G" + row); const c = r.getCell(3); c.value = v === null || v === undefined ? "-" : v; body(c, LIGHT, typeof v === "number" ? fmt : undefined); row++; };
+    ws.mergeCells("B" + row + ":" + lastL + row); { const c = ws.getCell("B" + row); c.value = "Coaching Fulfillment"; head(c); c.font = { bold: true, size: 12, color: { argb: WHITE } }; } row++;
+    const kv = (k, v, fmt) => { const r = ws.getRow(row); const c0 = r.getCell(2); c0.value = k; head(c0); c0.alignment = { horizontal: "left", vertical: "middle" }; ws.mergeCells("C" + row + ":" + lastL + row); const c = r.getCell(3); c.value = v === null || v === undefined ? "-" : v; body(c, LIGHT, typeof v === "number" ? fmt : undefined); row++; };
     kv("Failed Transaction", D.failed.length);
     kv("Fulfilled Coaching Sessions", D.done.length);
     kv("Missed / Pending coaching session", D.failed.length - D.done.length);
@@ -3934,15 +3958,15 @@
     kv("Content Management Fulfillment %", "NA");
     kv("Content Management On time %", "NA");
     row++;
-    const note = ws.getCell("B" + row); note.value = "Weeks by call date: 1-7, 8-14, 15-21, 22-end. Accuracy = evaluations without that error type. Non-critical accuracy = met items / items checked. Calibration, role plays, Gauge and tests are left out. Made " + new Date().toLocaleString("en-GB") + " by " + (settings.who || settings.evaluator || "") + ".";
-    note.font = { italic: true, size: 9, color: { argb: "FF555555" } }; ws.mergeCells("B" + row + ":G" + (row + 1)); note.alignment = { wrapText: true, vertical: "top" };
+    const note = ws.getCell("B" + row); note.value = "Dates " + D.from + " to " + D.to + " by call date. Weeks: 1-7, 8-14, 15-21, 22-end; targets are weekly (a week partly in the dates gets its share), leaders capped per agent per week. Accuracy = evaluations without that error type. Non-critical accuracy = met items / items checked. Calibration, role plays, Gauge and tests are left out. Made " + new Date().toLocaleString("en-GB") + " by " + (settings.who || settings.evaluator || "") + ".";
+    note.font = { italic: true, size: 9, color: { argb: "FF555555" } }; ws.mergeCells("B" + row + ":" + lastL + (row + 2)); note.alignment = { wrapText: true, vertical: "top" };
 
     // Project figures
     const pf = wb.addWorksheet("Project figures", { views: [{ showGridLines: false }] });
-    pf.columns = [{ width: 34 }, { width: 12 }, { width: 12 }, { width: 12 }, { width: 12 }, { width: 12 }];
-    const pfRow = (vals, isHead, fmt) => { const r = pf.addRow(vals.map((v) => (v === null || v === undefined || (typeof v === "number" && isNaN(v)) ? "-" : v))); r.eachCell((c, i) => { if (isHead || i === 1) head(c); else body(c, i === 6 ? MID : LIGHT, typeof c.value === "number" ? fmt : undefined); }); };
-    pfRow(["Week", "Week 1", "Week 2", "Week 3", "Week 4", "MTD"], true);
-    const PF = D.weeks.map((w) => qualityFigures(w.prog.concat(w.live))), PM = qualityFigures(D.prog.concat(D.live)), p5 = (fn) => [...PF.map(fn), fn(PM)];
+    pf.columns = [{ width: 34 }, ...D.cols.map(() => ({ width: 12 })), { width: 12 }];
+    const pfRow = (vals, isHead, fmt) => { const r = pf.addRow(vals.map((v) => (v === null || v === undefined || (typeof v === "number" && isNaN(v)) ? "-" : v))); r.eachCell((c, i) => { if (isHead || i === 1) head(c); else body(c, i === NC + 2 ? MID : LIGHT, typeof c.value === "number" ? fmt : undefined); }); };
+    pfRow([D.oneMonth ? "Week" : "Month", ...D.cols.map((c) => c.label), D.totLabel], true);
+    const PF = D.cols.map((c) => qualityFigures(c.prog.concat(c.live))), PM = qualityFigures(D.prog.concat(D.live)), p5 = (fn) => [...PF.map(fn), fn(PM)];
     pfRow(["No. Of Calls", ...p5((x) => x.n)]);
     pfRow(["No. Of End User criticals", ...p5((x) => x.eu)]); pfRow(["EUC%", ...p5((x) => x.euA)], false, PCT);
     pfRow(["No. Of Business criticals", ...p5((x) => x.bc)]); pfRow(["BC%", ...p5((x) => x.bcA)], false, PCT);
@@ -3952,27 +3976,28 @@
 
     // Adherence per agent
     const ad = wb.addWorksheet("Adherence per agent", { views: [{ showGridLines: false, state: "frozen", ySplit: 1, xSplit: 1 }] });
-    const adHead = ["Agent Name", "PBX ext", "Status"]; [1, 2, 3, 4].forEach((w) => adHead.push("Week" + w + " Target", "Week" + w + " Achievement", "Achievement %"));
+    const adHead = ["Agent Name", "PBX ext", "Status"]; D.cols.forEach((c) => adHead.push(c.label + " Target", c.label + " Achievement", "Achievement %"));
     ad.addRow(adHead).eachCell(head); ad.getRow(1).height = 32;
     ad.columns = adHead.map((_, i) => ({ width: i === 0 ? 30 : 12 }));
-    const tot = [0, 0, 0, 0, 0, 0, 0, 0];
+    const tot = D.cols.flatMap(() => [0, 0]);
     D.agents.forEach((a) => {
       const vals = [a, D.ext(a), D.status(a)];
-      const tA = D.perAgent * (D.leaders.length || 1);
-      D.weeks.forEach((w, i) => { const n = D.leaders.length ? D.leaders.reduce((x, ld) => x + Math.min(D.perAgent, w.live.filter((r) => nameKey(r.agent) === nameKey(a) && nameKey(r.evaluator) === nameKey(ld)).length), 0) : 0; vals.push(tA, n, ratio(n, tA)); tot[i * 2] += tA; tot[i * 2 + 1] += n; });
+      D.cols.forEach((c, i) => { const tA = Math.round(D.perAgent * (D.leaders.length || 1) * c.wk), mineA = c.live.filter((r) => nameKey(r.agent) === nameKey(a));
+        const n = D.leaders.length ? c.pieces.reduce((x, p) => x + D.leaders.reduce((y, ld) => y + Math.min(D.perAgent, mineA.filter((r) => callDay(r) >= p.a && callDay(r) <= p.b && nameKey(r.evaluator) === nameKey(ld)).length), 0), 0) : 0; vals.push(tA, n, ratio(n, tA)); tot[i * 2] += tA; tot[i * 2 + 1] += n; });
       const r = ad.addRow(vals); r.eachCell((c, i) => { if (i === 1) { body(c, WHITE); c.alignment = { horizontal: "left" }; } else body(c, i % 3 === 0 && i > 3 ? MID : LIGHT, (i - 3) % 3 === 0 && i > 3 ? PCT : undefined); });
     });
-    { const vals = ["Total", "", ""]; [0, 1, 2, 3].forEach((i) => vals.push(tot[i * 2], tot[i * 2 + 1], ratio(tot[i * 2 + 1], tot[i * 2]))); const r = ad.addRow(vals); r.eachCell((c, i) => { head(c); if (i > 3 && (i - 3) % 3 === 0) c.numFmt = PCT; }); }
+    { const vals = ["Total", "", ""]; D.cols.forEach((_, i) => vals.push(tot[i * 2], tot[i * 2 + 1], ratio(tot[i * 2 + 1], tot[i * 2]))); const r = ad.addRow(vals); r.eachCell((c, i) => { head(c); if (i > 3 && (i - 3) % 3 === 0) c.numFmt = PCT; }); }
 
     // Score per agent
     const sp = wb.addWorksheet("Score per agent", { views: [{ showGridLines: false, state: "frozen", ySplit: 1, xSplit: 1 }] });
-    const spHead = ["Agent Name", "Agent level evals", "W1 avg", "W2 avg", "W3 avg", "W4 avg", "Agent level MTD avg", "Program level evals", "Program level MTD avg", "Critical errors (Agent level)", "AHT of evaluated calls"];
+    const spHead = ["Agent Name", "Agent level evals", ...D.cols.map((c) => c.label.replace("Week ", "W") + " avg"), "Agent level " + D.totLabel + " avg", "Program level evals", "Program level " + D.totLabel + " avg", "Critical errors (Agent level)", "AHT of evaluated calls"];
+    const pctCols = new Set([...D.cols.map((_, i) => i + 3), NC + 3, NC + 5]);
     sp.addRow(spHead).eachCell(head); sp.getRow(1).height = 32; sp.columns = spHead.map((_, i) => ({ width: i === 0 ? 30 : 14 }));
     D.agents.forEach((a) => {
       const mine = (l) => l.filter((r) => nameKey(r.agent) === nameKey(a));
       const L = mine(D.live), P = mine(D.prog), fin = (l) => avg(l.map((r) => r.final).filter((x) => x !== null && x !== undefined));
-      const r = sp.addRow([a, L.length, ...D.weeks.map((w) => fin(mine(w.live))), fin(L), P.length, fin(P), L.reduce((x, y) => x + (y.critical || 0), 0), ahtText(ahtOf(L.concat(P)))].map((v) => (v === null || v === undefined ? "-" : v)));
-      r.eachCell((c, i) => { if (i === 1) { body(c, WHITE); c.alignment = { horizontal: "left" }; } else body(c, LIGHT, [3, 4, 5, 6, 7, 9].includes(i) && typeof c.value === "number" ? PCT : undefined); });
+      const r = sp.addRow([a, L.length, ...D.cols.map((c) => fin(mine(c.live))), fin(L), P.length, fin(P), L.reduce((x, y) => x + (y.critical || 0), 0), ahtText(ahtOf(L.concat(P)))].map((v) => (v === null || v === undefined ? "-" : v)));
+      r.eachCell((c, i) => { if (i === 1) { body(c, WHITE); c.alignment = { horizontal: "left" }; } else body(c, LIGHT, pctCols.has(i) && typeof c.value === "number" ? PCT : undefined); });
     });
 
     // Raw data
@@ -3988,7 +4013,7 @@
 
     const buf = await wb.xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-    const a = h("a", { href: url, download: "Quality_Performance_Dashboard_" + ym + ".xlsx" }); document.body.append(a); a.click(); a.remove();
+    const a = h("a", { href: url, download: "Quality_Performance_Dashboard_" + D.fileTag + ".xlsx" }); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
   const monthLabelEn = (ym) => ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+ym.slice(5, 7) - 1] + " " + ym.slice(0, 4);
@@ -4654,6 +4679,8 @@
     $("#calSample").addEventListener("input", renderCalibration);
     $("#kbAdd").onclick = addKbUpdate;
     ["#coAgent", "#coType", "#coStatus", "#coPeriod"].forEach((x) => $(x) && $(x).addEventListener("input", renderCoachingView));
+    // Picking a period fills From/To with its dates ("All" clears them), so old typed dates never cut the list or the download short.
+    if ($("#recPeriod")) $("#recPeriod").addEventListener("input", () => { const [a, b] = $("#recPeriod").value ? periodRange($("#recPeriod").value) : ["", ""]; if ($("#recFrom")) $("#recFrom").value = a; if ($("#recTo")) $("#recTo").value = b; });
     ["#recEvaluator", "#recAgent", "#recPurpose", "#recTag", "#recMethod", "#recSel", "#recSearch", "#recPeriod", "#recFrom", "#recTo"].forEach((s) => $(s) && $(s).addEventListener("input", renderRecords));
     $("#guideForm").addEventListener("input", renderGuide);
     ["#ctMode", "#ctForm", "#ctFrom", "#ctTo"].forEach((s) => { if ($(s)) $(s).addEventListener("input", renderCertification); });
