@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1490" viewBox="0 0 1560 1490" font-family="Inter, 'Segoe UI', Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b5b5aa"/></marker>
+<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="70" y="52" font-size="30" font-weight="700" fill="#111">From the first lead to the last agent day: one end-to-end process</text>
+<text x="70" y="88" font-size="19" fill="#555">Account Lifecycle SOP (purple tags) and Agent Lifecycle SOP (blue tags) in one map. Owner and gate per stage; blue border = hard gate.</text>
+<rect x="70" y="150" width="1420" height="196" rx="16" fill="#ededeb" stroke="#e0e0da"/>
+<text x="1466" y="186" text-anchor="end" font-size="21" font-weight="700" fill="#111">1. Win the deal</text>
+<rect x="98" y="208" width="238" height="112" rx="12" fill="#ffffff" stroke="#c9c9bf" stroke-width="2"/>
+<rect x="110" y="218" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="153" y="232.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 1</text>
+<text x="217" y="263" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Qualify</text>
+<text x="217" y="288" text-anchor="middle" font-size="15.5" fill="#555">Owner: BD</text>
+<text x="217" y="309" text-anchor="middle" font-size="15.5" fill="#555">Gate: G1 bid / no-bid</text>
+<rect x="378" y="208" width="238" height="112" rx="12" fill="#ffffff" stroke="#c9c9bf" stroke-width="2"/>
+<rect x="390" y="218" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="433" y="232.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 2</text>
+<text x="497" y="263" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Discovery</text>
+<text x="497" y="288" text-anchor="middle" font-size="15.5" fill="#555">Owner: BD</text>
+<text x="497" y="309" text-anchor="middle" font-size="15.5" fill="#555">Gate: needs confirmed</text>
+<rect x="658" y="208" width="238" height="112" rx="12" fill="#ffffff" stroke="#c9c9bf" stroke-width="2"/>
+<rect x="670" y="218" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="713" y="232.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 3</text>
+<text x="777" y="263" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Solution and price</text>
+<text x="777" y="288" text-anchor="middle" font-size="15.5" fill="#555">Owner: Commercial</text>
+<text x="777" y="309" text-anchor="middle" font-size="15.5" fill="#555">Gate: G2 deal review</text>
+<rect x="938" y="208" width="238" height="112" rx="12" fill="#ffffff" stroke="#c9c9bf" stroke-width="2"/>
+<rect x="950" y="218" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="993" y="232.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 4</text>
+<text x="1057" y="263" text-anchor="middle" font-size="17" font-weight="700" fill="#111">Proposal and negotiation</text>
+<text x="1057" y="288" text-anchor="middle" font-size="15.5" fill="#555">Owner: BD</text>
+<text x="1057" y="309" text-anchor="middle" font-size="15.5" fill="#555">Gate: client award</text>
+<rect x="1218" y="208" width="238" height="112" rx="12" fill="#dbe6f7" stroke="#1d6fe0" stroke-width="3"/>
+<rect x="1230" y="218" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="1273" y="232.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 5</text>
+<text x="1337" y="263" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Contract</text>
+<text x="1337" y="288" text-anchor="middle" font-size="15.5" fill="#555">Owner: Legal</text>
+<text x="1337" y="309" text-anchor="middle" font-size="15.5" fill="#555">Gate: G3 signed</text>
+<rect x="70" y="410" width="1420" height="196" rx="16" fill="#ededeb" stroke="#e0e0da"/>
+<text x="1466" y="446" text-anchor="end" font-size="21" font-weight="700" fill="#111">2. Hand over and plan</text>
+<rect x="98" y="468" width="238" height="112" rx="12" fill="#ffffff" stroke="#c9c9bf" stroke-width="2"/>
+<rect x="110" y="478" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="153" y="492.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 6</text>
+<text x="217" y="523" text-anchor="middle" font-size="17" font-weight="700" fill="#111">Sales to delivery handover</text>
+<text x="217" y="548" text-anchor="middle" font-size="15.5" fill="#555">Owner: PM</text>
+<text x="217" y="569" text-anchor="middle" font-size="15.5" fill="#555">Gate: G4 accepted</text>
+<rect x="378" y="468" width="238" height="112" rx="12" fill="#ffffff" stroke="#c9c9bf" stroke-width="2"/>
+<rect x="390" y="478" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="433" y="492.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 7</text>
+<text x="497" y="523" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Kick-off and plan</text>
+<text x="497" y="548" text-anchor="middle" font-size="15.5" fill="#555">Owner: PM</text>
+<text x="497" y="569" text-anchor="middle" font-size="15.5" fill="#555">Gate: plan baselined</text>
+<rect x="658" y="468" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="670" y="478" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="705" y="492.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 0</text>
+<text x="777" y="523" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Account Pack</text>
+<text x="777" y="548" text-anchor="middle" font-size="15.5" fill="#555">Owner: L&amp;D</text>
+<text x="777" y="569" text-anchor="middle" font-size="15.5" fill="#555">Gate: pack signed</text>
+<rect x="938" y="468" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="950" y="478" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="985" y="492.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 1</text>
+<text x="1057" y="523" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Sourcing</text>
+<text x="1057" y="548" text-anchor="middle" font-size="15.5" fill="#555">Owner: HR</text>
+<text x="1057" y="569" text-anchor="middle" font-size="15.5" fill="#555">Gate: pool booked</text>
+<rect x="1218" y="468" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="1230" y="478" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="1265" y="492.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 2</text>
+<text x="1337" y="523" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Selection</text>
+<text x="1337" y="548" text-anchor="middle" font-size="15.5" fill="#555">Owner: HR</text>
+<text x="1337" y="569" text-anchor="middle" font-size="15.5" fill="#555">Gate: offers signed</text>
+<rect x="70" y="670" width="1420" height="196" rx="16" fill="#ededeb" stroke="#e0e0da"/>
+<text x="1466" y="706" text-anchor="end" font-size="21" font-weight="700" fill="#111">3. Build and get ready</text>
+<rect x="98" y="728" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="110" y="738" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="145" y="752.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 3</text>
+<text x="217" y="783" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Onboarding</text>
+<text x="217" y="808" text-anchor="middle" font-size="15.5" fill="#555">Owner: HR</text>
+<text x="217" y="829" text-anchor="middle" font-size="15.5" fill="#555">Gate: handover to L&amp;D</text>
+<rect x="378" y="728" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="390" y="738" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="425" y="752.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 4</text>
+<text x="497" y="783" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Training</text>
+<text x="497" y="808" text-anchor="middle" font-size="15.5" fill="#555">Owner: L&amp;D</text>
+<text x="497" y="829" text-anchor="middle" font-size="15.5" fill="#555">Gate: exam passed</text>
+<rect x="658" y="728" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="670" y="738" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="705" y="752.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 5</text>
+<text x="777" y="783" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Nesting</text>
+<text x="777" y="808" text-anchor="middle" font-size="15.5" fill="#555">Owner: Operations</text>
+<text x="777" y="829" text-anchor="middle" font-size="15.5" fill="#555">Gate: targets met</text>
+<rect x="938" y="728" width="238" height="112" rx="12" fill="#dbe6f7" stroke="#1d6fe0" stroke-width="3"/>
+<rect x="950" y="738" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="985" y="752.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 6</text>
+<text x="1057" y="783" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Certification</text>
+<text x="1057" y="808" text-anchor="middle" font-size="15.5" fill="#555">Owner: Quality</text>
+<text x="1057" y="829" text-anchor="middle" font-size="15.5" fill="#555">Gate: certified</text>
+<rect x="1218" y="728" width="238" height="112" rx="12" fill="#dbe6f7" stroke="#1d6fe0" stroke-width="3"/>
+<rect x="1230" y="738" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="1273" y="752.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 8</text>
+<text x="1337" y="783" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Go-live readiness</text>
+<text x="1337" y="808" text-anchor="middle" font-size="15.5" fill="#555">Owner: PM</text>
+<text x="1337" y="829" text-anchor="middle" font-size="15.5" fill="#555">Gate: G5 go / no-go</text>
+<rect x="70" y="930" width="1420" height="196" rx="16" fill="#ededeb" stroke="#e0e0da"/>
+<text x="1466" y="966" text-anchor="end" font-size="21" font-weight="700" fill="#111">4. Launch and run</text>
+<rect x="98" y="988" width="238" height="112" rx="12" fill="#dbe6f7" stroke="#1d6fe0" stroke-width="3"/>
+<rect x="110" y="998" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="153" y="1012.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 9</text>
+<text x="217" y="1043" text-anchor="middle" font-size="17" font-weight="700" fill="#111">Go-live and hypercare</text>
+<text x="217" y="1068" text-anchor="middle" font-size="15.5" fill="#555">Owner: PM</text>
+<text x="217" y="1089" text-anchor="middle" font-size="15.5" fill="#555">Gate: G6 to Operations</text>
+<rect x="378" y="988" width="238" height="112" rx="12" fill="#ffffff" stroke="#c9c9bf" stroke-width="2"/>
+<rect x="390" y="998" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="433" y="1012.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 10</text>
+<text x="497" y="1043" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Run and governance</text>
+<text x="497" y="1068" text-anchor="middle" font-size="15.5" fill="#555">Owner: Operations</text>
+<text x="497" y="1089" text-anchor="middle" font-size="15.5" fill="#555">MBR, QBR, billing</text>
+<rect x="658" y="988" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="670" y="998" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="705" y="1012.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 7</text>
+<text x="777" y="1043" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Production</text>
+<text x="777" y="1068" text-anchor="middle" font-size="15.5" fill="#555">Owner: Operations</text>
+<text x="777" y="1089" text-anchor="middle" font-size="15.5" fill="#555">QA, coaching in 48h</text>
+<rect x="938" y="988" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="950" y="998" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="985" y="1012.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 8</text>
+<text x="1057" y="1043" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Performance</text>
+<text x="1057" y="1068" text-anchor="middle" font-size="15.5" fill="#555">Owner: Operations</text>
+<text x="1057" y="1089" text-anchor="middle" font-size="15.5" fill="#555">Scorecard and PIP</text>
+<rect x="1218" y="988" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="1230" y="998" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="1265" y="1012.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 9</text>
+<text x="1337" y="1043" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Development</text>
+<text x="1337" y="1068" text-anchor="middle" font-size="15.5" fill="#555">Owner: L&amp;D</text>
+<text x="1337" y="1089" text-anchor="middle" font-size="15.5" fill="#555">Promotion: SME, TL</text>
+<rect x="70" y="1190" width="1420" height="196" rx="16" fill="#ededeb" stroke="#e0e0da"/>
+<text x="1466" y="1226" text-anchor="end" font-size="21" font-weight="700" fill="#111">5. Grow, renew or leave</text>
+<rect x="98" y="1248" width="238" height="112" rx="12" fill="#ffffff" stroke="#c9c9bf" stroke-width="2"/>
+<rect x="110" y="1258" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="153" y="1272.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 11</text>
+<text x="217" y="1303" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Change and renewal</text>
+<text x="217" y="1328" text-anchor="middle" font-size="15.5" fill="#555">Owner: Operations</text>
+<text x="217" y="1349" text-anchor="middle" font-size="15.5" fill="#555">Gate: G7 renew or exit</text>
+<rect x="378" y="1248" width="238" height="112" rx="12" fill="#ffffff" stroke="#c9c9bf" stroke-width="2"/>
+<rect x="390" y="1258" width="86" height="20" rx="10" fill="#f1e9ff"/>
+<text x="433" y="1272.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d28d9" letter-spacing=".5">ACCOUNT 12</text>
+<text x="497" y="1303" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Account exit</text>
+<text x="497" y="1328" text-anchor="middle" font-size="15.5" fill="#555">Owner: Operations</text>
+<text x="497" y="1349" text-anchor="middle" font-size="15.5" fill="#555">Gate: account closed</text>
+<rect x="938" y="1248" width="238" height="112" rx="12" fill="#f3f7ff" stroke="#b9c8e6" stroke-width="2"/>
+<rect x="950" y="1258" width="70" height="20" rx="10" fill="#e3ecff"/>
+<text x="985" y="1272.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8" letter-spacing=".5">AGENT 10</text>
+<text x="1057" y="1303" text-anchor="middle" font-size="19" font-weight="700" fill="#111">Agent exit</text>
+<text x="1057" y="1328" text-anchor="middle" font-size="15.5" fill="#555">Owner: HR</text>
+<text x="1057" y="1349" text-anchor="middle" font-size="15.5" fill="#555">Resign, terminate, end</text>
+<path d="M336 264 H376" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M616 264 H656" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M896 264 H936" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M1176 264 H1216" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M336 524 H376" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M616 524 H656" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M896 524 H936" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M1176 524 H1216" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M336 784 H376" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M616 784 H656" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M896 784 H936" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M1176 784 H1216" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M336 1044 H376" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M616 1044 H656" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M896 1044 H936" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M1176 1044 H1216" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M1337 320 V378 H217 V466" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M1337 580 V638 H217 V726" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<path d="M1337 840 V898 H217 V986" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<text x="217" y="342" text-anchor="middle" font-size="15.5" fill="#666">no-bid: stop</text>
+<text x="1057" y="342" text-anchor="middle" font-size="15.5" fill="#666">lost: reason logged</text>
+<path d="M1057 840 V860 H777 V842" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<text x="917" y="878" text-anchor="middle" font-size="15.5" fill="#666">fail: back to nesting</text>
+<text x="1327" y="862" text-anchor="end" font-size="15.5" fill="#666">no-go: new date</text>
+<path d="M1057 1100 V1246" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<text x="1047" y="1134" text-anchor="end" font-size="15.5" fill="#666">resign, terminate or end of contract</text>
+<text x="1337" y="1122" text-anchor="middle" font-size="15.5" fill="#666">promoted: new role, new cycle</text>
+<path d="M437 1100 V1130 H217 V1246" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<text x="231" y="1152" text-anchor="start" font-size="15.5" fill="#666">change or 90 days before end</text>
+<path d="M296 1246 V1170 H557 V1102" fill="none" stroke="#b5b5aa" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#ar)"/>
+<text x="565" y="1192" text-anchor="start" font-size="15.5" fill="#666">renewed: back to run</text>
+<path d="M336 1304 H376" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<text x="357" y="1294" text-anchor="middle" font-size="15.5" fill="#666">exit</text>
+<path d="M616 1304 H936" fill="none" stroke="#b5b5aa" stroke-width="2"  marker-end="url(#ar)"/>
+<text x="777" y="1294" text-anchor="middle" font-size="15.5" fill="#666">redeploy first, then release</text>
+<path d="M1176 1304 H1520 V422 H1057 V466" fill="none" stroke="#b5b5aa" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#ar)"/>
+<text x="1043" y="444" text-anchor="end" font-size="15.5" fill="#666">Backfill and growth: every leaver or new headcount restarts sourcing</text>
+<text x="70" y="1474" font-size="15" fill="#777">Details: Account Lifecycle SOP (TS-CX-SOP-002) and Agent Lifecycle SOP (TS-LD-SOP-001). Prepared by Mohamed Omar, L&amp;D Head.</text><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozNGNlZDM1NS0xYzg2LTRjZGMtODNhOC1kZDMxYWNkOWNmMTgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAi7ZRng+DxqTGoBA1WSkbMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjZDY1ODI5My0wYThlLTQ0NjctYTY1NS0xM2Q5ZWI2ZWE0OTFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo1/xZTV7ZKxJttoHR3FOUpAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg5bS/dh1GIKQQFE/pSATJSK+2T/U18BqWWEYELnY5AECkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKlCP2aRGG0v48udvytocQIAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIAwOzddcOnj46Go0pmJ1EJt339HSBNx9lpAweF5FV180ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GU37Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM0Y2VkMzU1LTFjODYtNGNkYy04M2E4LWRkMzFhY2Q5Y2YxOC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQ2YjAyNDk4LWQ3ODEtNGY1ZC1hZDgzLTY3YTUxZWIzYTVlMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDltL92HUYgpBAUT+lIBMlIr7ZP9TXwGpZYRgQudjkAQKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggMM9F/ONe/84ldAmFtq+CBehnmbOhiCV6jM2cfDv1iIWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggUW0GDO3jSVXRRzF8+ABOvxQTHeDbj/3K3sJiF5Uc50p0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMibeNBEk0ZjBXVGw68Gc3Lnx2B3h+2gaHNJ5zaINVk8ndLL5iyeTFBhDmlaHOAOpI/KPsF7upF3/xi0NYvzIKQ=</c2pa:manifest></metadata></svg>

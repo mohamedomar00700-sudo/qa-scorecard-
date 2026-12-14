@@ -14,7 +14,7 @@
   const phaseOf = n => D.phases.find(p => p.stages.includes(n));
   const total = D.stages.length;
 
-  let tab = "map", peekKey = "", pushed = 0, opener = null;
+  let tab = "full", peekKey = "", pushed = 0, opener = null;
   let roleFilter = store.get("role") || "ALL";
   if (roleFilter !== "ALL" && !D.roles[roleFilter]) roleFilter = "ALL";
 
@@ -22,12 +22,12 @@
   $("#byline").textContent = `${m.code} · v${m.version} · by ${m.author}, ${m.authorRole}`;
   $("#foot").innerHTML = `<b>${esc(m.title)}</b> (${esc(m.code)}), version ${esc(m.version)}, updated ${esc(m.updated)}.<br>Prepared by <b>${esc(m.author)}, ${esc(m.authorRole)}</b>, at the request of the ${esc(m.requestedBy)}. Process owner: ${esc(m.owner)}. Companion to the <a href="${m.companionUrl}">${esc(m.companion)}</a>.`;
 
-  const TABS = [["map", "Process map"], ["lanes", "Swimlanes"], ["handoffs", "Handoffs"], ["raci", "Who owns what"], ["outputs", "Deliverables"], ["kpis", "KPIs & timeline"], ["checks", "Gate checklists"], ["confirm", "To confirm"], ["glossary", "Definitions"]];
+  const TABS = [["full", "Full picture"], ["map", "Account stages"], ["lanes", "Swimlanes"], ["handoffs", "Handoffs"], ["raci", "Who owns what"], ["outputs", "Deliverables"], ["kpis", "KPIs & timeline"], ["checks", "Gate checklists"], ["confirm", "To confirm"], ["glossary", "Definitions"]];
   const hashFor = (t, p) => "#" + t + (p ? "/" + encodeURIComponent(p) : "");
   function parseHash() {
     const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf("/");
     const t = i < 0 ? h : h.slice(0, i), p = i < 0 ? "" : h.slice(i + 1);
-    return { t: TABS.some(x => x[0] === t) ? t : (store.get("tab") || "map"), p };
+    return { t: TABS.some(x => x[0] === t) ? t : (store.get("tab") || "full"), p };
   }
   $("#tabs").innerHTML = TABS.map(([id, t]) => `<button data-go="${id}">${t}</button>`).join("");
   function showTab(id) {
