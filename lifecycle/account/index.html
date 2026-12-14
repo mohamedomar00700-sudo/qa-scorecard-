@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account Lifecycle SOP: Deal to Operations · Tech Source</title>
+<meta name="description" content="End-to-end account process for Tech Source, from a new deal through BD, Commercial, PM and launch to Operations. By Mohamed Omar, L&D Head.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--ink:#0f172a;--muted:#5b6475;--line:#e3e6eb;--soft:#eef1f5;
+  --accent:#1d4ed8;--accent-soft:#e8efff;--key:#1d4ed8;--good:#047857;--warn:#b45309;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1117;--card:#161b22;--ink:#e6edf3;--muted:#9aa4b2;--line:#2a313c;--soft:#1c232d;
+  --accent:#6ea0ff;--accent-soft:#16233d;--key:#6ea0ff;--good:#34d399;--warn:#f59e0b;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;gap:16px;align-items:center;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;min-width:0;flex:1 1 260px}
+.brand b{font-size:17px;letter-spacing:-.01em}
+.brand span{font-size:12.5px;color:var(--muted)}
+.search{position:relative;flex:1 1 300px;max-width:420px}
+.search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:inherit}
+.search input:focus{outline:2px solid var(--accent);outline-offset:0;background:var(--card)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.55}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:60vh;overflow:auto;display:none}
+.results.on{display:block}
+.results button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink);font:inherit}
+.results button:hover,.results button:focus,.results button[aria-selected="true"]{background:var(--soft)}
+.results small{display:block;color:var(--muted);font-size:12px}
+.results .where{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-weight:600}
+mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
+nav.tabs{background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{border:0;background:none;color:var(--muted);font:500 14px Inter,sans-serif;padding:12px 12px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{color:var(--ink);border-color:var(--accent)}
+main{padding:24px 0 48px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:15px;margin:18px 0 8px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:780px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px}
+.roles{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;align-items:center}
+.roles .lbl{font-size:12.5px;color:var(--muted);margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.phase{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--soft)}
+.phase h4{margin:0 4px 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stage{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 12px 12px 14px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .12s,opacity .15s,box-shadow .15s}
+.stage:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.stage .num{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.stage .nm{font-weight:650;font-size:15px;display:block;margin:2px 0 6px}
+.stage .meta{font-size:12.5px;color:var(--muted)}
+.stage.key{border:2px solid var(--key);background:var(--accent-soft)}
+.stage.sel{outline:3px solid var(--accent);outline-offset:1px}
+.stage.dim{opacity:.35}
+.stage .gate{display:inline-block;margin-top:6px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.flowtip{font-size:12.5px;color:var(--muted);margin:2px 0 14px}
+.detail{margin-top:16px;scroll-margin-top:84px}
+.detail .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;border:1px solid var(--line);background:var(--soft)}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 14px;margin:14px 0}
+.kv dt{color:var(--muted);font-size:13px}
+.kv dd{margin:0}
+ol.steps{padding:0;margin:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px 118px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+ol.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+ol.steps li.mine{background:var(--accent-soft);border-radius:8px}
+ol.steps li.other{opacity:.45}
+.who{font-size:12.5px;font-weight:600}
+.note{border-left:3px solid var(--warn);background:var(--soft);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;margin-top:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;font:500 13px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.c{text-align:center;font-weight:600}
+td.A{color:var(--accent)}
+tr.link{cursor:pointer}
+tr.link:hover td{background:var(--soft)}
+.cl{margin-bottom:14px}
+.cl label{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.cl input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+.cl label.done span{text-decoration:line-through;color:var(--muted)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.princ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.princ div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.princ b{display:block;font-size:14px;margin-bottom:4px}
+.princ span{font-size:13.5px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:13px}
+.hidden,[hidden]{display:none!important}
+.flash{animation:flash 1.2s ease}
+@keyframes flash{0%{background:var(--accent-soft)}100%{background:transparent}}
+
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.32);z-index:40;opacity:0;transition:opacity .18s}
+.scrim.on{opacity:1}
+.peek{position:fixed;top:0;bottom:0;right:0;width:min(560px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(15,23,42,.16);z-index:50;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.peek.on{transform:none}
+.peek-top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.crumb{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink);font-weight:600}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;flex:none}
+.iconbtn:hover{background:var(--soft)}
+.peek-body{flex:1;overflow-y:auto;padding:16px 18px 24px;overscroll-behavior:contain}
+.peek-foot{border-top:1px solid var(--line);padding:10px 12px;display:flex;justify-content:space-between;gap:8px}
+.peek-foot:empty{display:none}
+.peek h2{font-size:20px;margin:2px 0 8px}
+.peek .kv{grid-template-columns:110px 1fr}
+.peek ol.steps li{grid-template-columns:28px 1fr}
+.peek ol.steps li .who{grid-column:2}
+.peek ol.steps li .txt{grid-column:2}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-align:left}
+.stage.open{outline:3px solid var(--accent);outline-offset:1px}
+tr.open td{background:var(--accent-soft)}
+body.locked{overflow:hidden}
+@media (max-width:560px){
+  .peek{top:auto;left:0;width:100vw;height:88vh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(100%)}
+  .peek.on{transform:none}
+  .peek-top::before{content:"";position:absolute;left:50%;top:5px;width:36px;height:4px;border-radius:4px;background:var(--line);transform:translateX(-50%)}
+  .peek-top{position:relative;padding-top:14px}
+}
+@media (prefers-reduced-motion:reduce){.peek,.scrim{transition:none}}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.princ{grid-template-columns:1fr 1fr}.cols2{grid-template-columns:1fr}}
+@media (max-width:560px){
+  header.top{position:static}.detail{scroll-margin-top:12px}
+  .grid{grid-template-columns:1fr}.princ{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr}.kv dt{margin-top:6px}
+  ol.steps li{grid-template-columns:28px 1fr}ol.steps li .who{grid-column:2}ol.steps li .txt{grid-column:2}
+  h1{font-size:22px}
+}
+@media print{
+  .peek,.scrim,header.top,nav.tabs,.roles,.btns,.phase,.flowtip,footer .btns{display:none!important}
+  body{background:#fff;color:#000}.card{box-shadow:none;border:0;padding:0}
+  section{display:block!important}
+}
+
+.grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.phase .grid{display:flex;flex-wrap:wrap}.phase .grid .stage{flex:1 1 180px}
+.plug{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:700;letter-spacing:.03em;color:#fff;background:var(--good);border-radius:999px;padding:2px 7px}
+.plugnote{border-left-color:var(--good)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lanewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:78vh}
+.ln-grid{display:grid;min-width:max-content;font-size:12.5px}
+.ln-corner,.ln-phase,.ln-stage{position:sticky;top:0;z-index:3;background:var(--soft);border-bottom:1px solid var(--line)}
+.ln-corner{left:0;z-index:4;font-size:11px;color:var(--muted);padding:8px;font-weight:600}
+.ln-sub{top:33px}
+.ln-phase{padding:8px 10px;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-left:2px solid var(--line);height:33px}
+.ln-stage{top:33px;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;padding:8px 10px;cursor:pointer;font:600 12.5px Inter,sans-serif;color:var(--ink)}
+.ln-stage small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.ln-stage:hover{background:var(--accent-soft)}
+.ln-name{position:sticky;left:0;z-index:2;background:var(--card);padding:8px 10px;font-weight:650;border-bottom:1px solid var(--line);border-left:4px solid var(--c);font-size:12.5px}
+.ln-cell{border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:none;text-align:left;padding:6px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.ln-cell.empty{cursor:default}
+.ln-cell .act{background:color-mix(in srgb,var(--c) 12%,var(--card));border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:7px;padding:4px 7px;line-height:1.3}
+.ln-cell.own .act{background:color-mix(in srgb,var(--c) 22%,var(--card));border-width:1.5px;border-color:var(--c)}
+.ownTag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--c)}
+.ln-cell:hover:not(.empty){background:var(--soft)}
+.ln-row.dim>*{opacity:.3}
+.ln-row.me .ln-name{background:var(--accent-soft)}
+.ln-stage.open,.ln-cell.open{outline:2px solid var(--accent);outline-offset:-2px}
+.companion{display:flex;gap:10px;align-items:center;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:14px}
+@media print{.lanewrap{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <b>Account Lifecycle SOP: Deal to Operations</b>
+      <span id="byline"></span>
+    </div>
+    <div class="search" role="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search: handover, pricing, hypercare, contract..." aria-label="Search the SOP" autocomplete="off">
+      <div class="results" id="results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs"></div></nav>
+
+<main class="wrap">
+  <section data-tab="map">
+    <h1>From the first lead to a running account, one process for every deal</h1>
+    <p class="lead">Every new client account moves through the same 12 stages in 4 phases: win the deal, hand it over and plan, build and launch, then run, grow, renew or exit. Each stage has one owner and a written gate. Blue cards are formal gates (G1 to G7). Green "Agent SOP" tags show where the <a href="../">Agent Lifecycle SOP</a> plugs in. Click any stage to see its steps beside the map.</p>
+    <div class="companion"><span>👥</span><span>This SOP covers the <b>account</b>. Hiring, training, certifying, coaching and releasing the <b>agents</b> on it follows the <a href="../">Agent Lifecycle SOP (TS-LD-SOP-001)</a>.</span></div>
+    <div class="roles"></div>
+    <div id="phases"></div>
+    <p class="flowtip">Flow: stage 1 to 12. A no-bid or a lost deal stops at stages 1 or 4. A no-go at stage 8 sets a new date. From stage 10 the account loops through stage 11 (changes and renewals) until an exit decision moves it to stage 12.</p>
+    <div class="princ" id="princ"></div>
+  </section>
+
+  <section data-tab="lanes" class="hidden">
+    <h1>Swimlanes: who does what at each stage</h1>
+    <p class="lead">One row per function, one column per stage. A bold box marks the stage owner. Click any box or stage header to see the full steps. Scroll sideways on smaller screens.</p>
+    <div class="roles"></div>
+    <div class="lanewrap" id="lanes"></div>
+  </section>
+
+  <section data-tab="handoffs" class="hidden">
+    <h1>Handoffs</h1>
+    <p class="lead">Every handover is a meeting plus a written pack. The receiver accepts it in writing; open questions get an owner and a date. H6 to H8 are the handoffs into and out of the Agent Lifecycle SOP.</p>
+    <div class="tablewrap"><table id="hoT"></table></div>
+  </section>
+
+  <section data-tab="raci" class="hidden">
+    <h1>Who owns what</h1>
+    <p class="lead">Each stage has exactly one A (accountable, closes the gate). R = does the work, C = consulted before, I = informed after. Click a row to see that stage.</p>
+    <div class="tablewrap"><table id="raciT"></table></div>
+    <p class="lead" style="margin-top:14px">Operations means the Chief CX &amp; Excellence Officer, the Account Manager and Team Leaders. The Deputy CEO approves exceptions to this SOP.</p>
+  </section>
+
+  <section data-tab="outputs" class="hidden">
+    <h1>Deliverables</h1>
+    <p class="lead">The documents each stage produces. Templates are to be built after this SOP is approved; Agent Lifecycle SOP templates (T01 to T18) are reused where they fit.</p>
+    <div class="tablewrap"><table id="outT"></table></div>
+  </section>
+
+  <section data-tab="kpis" class="hidden">
+    <h1>KPIs and timeline</h1>
+    <p class="lead">Targets are indicative starting points from common BPO practice; management sets the real ones after the first launches.</p>
+    <div class="tablewrap"><table id="kpiT"></table></div>
+    <h3>Indicative timeline</h3>
+    <div class="tablewrap"><table id="timeT"></table></div>
+  </section>
+
+  <section data-tab="checks" class="hidden">
+    <h1>Gate checklists</h1>
+    <p class="lead">Tick as you go. Ticks are saved only in this browser; use Reset for the next deal.</p>
+    <div class="cols2" id="checks"></div>
+  </section>
+
+  <section data-tab="confirm" class="hidden">
+    <h1>To confirm before version 1.1</h1>
+    <p class="lead">Where Tech Source's real practice was not known, this draft uses common BPO practice. These points need a decision from management.</p>
+    <div class="tablewrap"><table id="qT"></table></div>
+  </section>
+
+  <section data-tab="glossary" class="hidden">
+    <h1>Definitions and sources</h1>
+    <div class="tablewrap"><table id="gloT"></table></div>
+    <h3>References</h3>
+    <p class="lead">Used as guidance; Tech Source is not certified to these standards.</p>
+    <ul id="srcs"></ul>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="peek" id="peek" role="dialog" aria-modal="true" aria-labelledby="peekTitle" hidden>
+  <div class="peek-top">
+    <button class="iconbtn" id="peekBack" aria-label="Back" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="crumb" id="peekCrumb"></div>
+    <button class="iconbtn" id="peekClose" aria-label="Close (Esc)" title="Close (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="peek-body" id="peekBody"></div>
+  <div class="peek-foot" id="peekFoot"></div>
+</aside>
+<footer>
+  <div class="wrap">
+    <div class="btns" style="margin-bottom:10px">
+      <a class="btn" href="docs/Tech_Source_Account_Lifecycle_SOP.pdf" target="_blank" rel="noopener">Download SOP (PDF)</a>
+      <a class="btn" href="docs/Tech_Source_Account_Lifecycle_SOP.docx">Download SOP (Word)</a>
+      <a class="btn" href="../">Agent Lifecycle SOP</a>
+      <button class="btn" onclick="window.print()">Print this page</button>
+    </div>
+    <div id="foot"></div>
+  </div>
+</footer>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
