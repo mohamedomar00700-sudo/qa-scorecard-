@@ -119,7 +119,7 @@ window.LC = {
         ["IT", "Deliver wave 2 by the end of the last training day; L&D tests logins before shadowing starts."],
         ["LD", "Any agent who leaves training is reported to IT the same day and wave 1 access is closed."],
         ["LD", "End-of-training exam (pass mark from the Account Pack, default 80%; price and compliance questions must be right) plus one scored role play."],
-        ["LD", "Shadowing after the exam and before nesting: new hires sit with certified agents on live work to observe, then debrief with the trainer. Length set in Account Pack A3, commonly 1 to 3 days. Shadowing is part of training, not a separate stage: L&D still owns the agent and nothing is handled alone yet."],
+        ["LD", "Shadowing (4b) after the exam and before nesting: new hires sit with certified agents on live work to observe, then debrief with the trainer; the Team Leader assigns who they sit with. Length set in Account Pack A3, commonly 1 to 3 days. Its own box on the map (own place and check: debrief done) but still Stage 4: L&D owns the agent and nothing is handled alone yet."],
         ["LD", "Log attendance daily; more than the allowed absence (default 1 day) means joining the next batch."]
       ],
       records: "Attendance, daily quiz, exam and role-play results, trainer notes per agent (T07).",
