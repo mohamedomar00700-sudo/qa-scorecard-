@@ -4,11 +4,11 @@ window.LC = {
   meta: {
     title: "Agent Lifecycle SOP",
     code: "TS-LD-SOP-001",
-    version: "1.1 (draft for review)",
+    version: "1.2 (draft for review)",
     author: "Mohamed Omar",
     authorRole: "Learning & Development Head",
     requestedBy: "Chief CX & Excellence Officer",
-    updated: "29 Nov 2026",
+    updated: "14 Dec 2026",
     scope: "All Tech Source contact-center and BPO accounts (inbound, outbound, chat, WhatsApp, back office)"
   },
 
@@ -73,14 +73,15 @@ window.LC = {
     },
     {
       n: 2, name: "Selection and offer", short: "Selection", owner: "HR", gate: "Offers signed",
-      purpose: "Hire only candidates who meet every minimum skill in the account's hiring profile.",
+      purpose: "Hire only candidates who meet every minimum skill in the account's hiring profile. HR runs the process; Operations (the hiring manager) decides fit; L&D scores the assessments; the client joins only where the contract gives it that right.",
       entry: "Candidates booked for assessment.",
       steps: [
         ["HR", "Screening: CV and phone screen against the knock-out criteria in the hiring profile."],
         ["LD", "Assessment: the account's tests (language, typing, systems literacy, situational judgment) scored against the hiring profile thresholds. Use at least two methods, as COPC recommends."],
         ["LD", "Role play with Operations: one scenario from the selection toolkit, scored with its rubric."],
-        ["OPS", "Interview with HR: attitude, availability, shift fit, motivation."],
-        ["HR", "Decision: hire only if every minimum skill is met. A failed knock-out is overridden only with written approval from the Chief CX & Excellence Officer."],
+        ["OPS", "Final interview with HR: attitude, availability, shift fit, motivation. Operations gives the final hire or no-hire on fit."],
+        ["CL", "Client interview or approval, only where the contract requires it (Account Pack A9): after the Operations interview, so the client sees only candidates Tech Source already accepts."],
+        ["HR", "Decision with Operations: hire only if every minimum skill is met and Operations accepts the candidate; HR confirms and records it. A failed knock-out is overridden only with written approval from the Chief CX & Excellence Officer."],
         ["HR", "Offer and pre-employment: offer letter, contract, documents, background or medical checks the account requires."]
       ],
       records: "Scored assessment sheet per candidate (T04), interview notes, offer acceptance. Unsuccessful candidates stay in the pool for 6 months.",
@@ -107,22 +108,22 @@ window.LC = {
       templates: ["T05", "T06"]
     },
     {
-      n: 4, name: "Initial training", short: "Training", owner: "LD", gate: "Exam passed",
+      n: 4, name: "Initial training and shadowing", short: "Training + shadowing", owner: "LD", gate: "Exam + shadowing",
       purpose: "Build the knowledge and skills the account needs, verified by an exam and a role play.",
       entry: "Signed handover. Duration as set in the account's curriculum (A3).",
       steps: [
         ["LD", "Deliver the curriculum in four blocks: company and customer, product and process, systems (in sandbox), skills (soft skills, sales or service technique, objections, compliance)."],
         ["LD", "Use the account's real materials: recorded calls, live KB, sandbox systems. At least 30% of class time is practice, not lecture."],
         ["LD", "Daily quiz. Below 70% on two days in a row means a remediation session the next morning."],
-        ["LD", "Shadowing: at least one day sitting with certified agents on live work before nesting."],
         ["LD", "Access wave 2 (go-live access): 3 working days before shadowing, send the go-live list to the account's access owner (IT, or WFM/RTM where they manage telephony and CRM users), CC HR and the Team Leader. Only agents still in training and on track. Covers company email and groups, telephony or dialer extension, live CRM, client systems."],
         ["IT", "Deliver wave 2 by the end of the last training day; L&D tests logins before shadowing starts."],
         ["LD", "Any agent who leaves training is reported to IT the same day and wave 1 access is closed."],
         ["LD", "End-of-training exam (pass mark from the Account Pack, default 80%; price and compliance questions must be right) plus one scored role play."],
+        ["LD", "Shadowing after the exam and before nesting: new hires sit with certified agents on live work to observe, then debrief with the trainer. Length set in Account Pack A3, commonly 1 to 3 days. Shadowing is part of training, not a separate stage: L&D still owns the agent and nothing is handled alone yet."],
         ["LD", "Log attendance daily; more than the allowed absence (default 1 day) means joining the next batch."]
       ],
       records: "Attendance, daily quiz, exam and role-play results, trainer notes per agent (T07).",
-      exit: "Exam passed. One retake within 48 hours; a second fail goes to an L&D and Operations review (extra training, another account, or release in probation).",
+      exit: "Exam passed and shadowing completed. One retake within 48 hours; a second fail goes to an L&D and Operations review (extra training, another account, or release in probation).",
       kpis: ["Training pass rate"],
       templates: ["T07", "T18"]
     },
