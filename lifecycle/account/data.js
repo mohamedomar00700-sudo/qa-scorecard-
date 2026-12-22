@@ -502,10 +502,9 @@ window.AL = {
     ["Q12", "Group accounts", "For accounts from group companies, which steps (proposal, negotiation) are shortened, and which gates still apply?"],
     ["Q13", "Go / no-go on ROI", "Is the CXO's go / no-go on ROI a new gate after discovery, or does it replace G1 bid / no-bid?"],
     ["Q14", "External kickoff", "Does Commercial or the PM lead the external kickoff with the client?"],
-    ["Q15", "WRF", "What does the WRF step after certification stand for, and who owns it?"],
-    ["Q16", "Quarterly survey", "Is the quarterly survey a client survey (CSAT, NPS, CES) or an employee survey?"],
-    ["Q17", "Headcount request", "Does WFM raise the headcount request for every seat, or Operations?"],
-    ["Q18", "Product Knowledge", "Is Product Knowledge Management a separate team, or part of L&D?"]
+    ["Q15", "Quarterly survey", "Is the quarterly survey a client survey (CSAT, NPS, CES) or an employee survey?"],
+    ["Q16", "Headcount request", "Does WFM raise the headcount request for every seat, or Operations?"],
+    ["Q17", "Product Knowledge", "Is Product Knowledge Management a separate team, or part of L&D?"]
   ],
   glossary: [
     ["Account", "A client program Tech Source runs (one client, one or more lines of business)."],

@@ -196,7 +196,7 @@ window.LC = {
         ["QA", "Conditional pass when eligible traffic is short: one live interaction replaced by an extra role play, confirmed by 2 random live evaluations in the first 2 weeks."],
         ["QA", "Fail: back to nesting with a coaching plan; one re-certification within 5 working days. A second fail goes to probation review with HR."],
         ["WFM", "Switch the agent from Nesting to Production in reports on the certification date."],
-        ["QA", "WRF (to be confirmed): a step right after certification; its meaning and owner are open points."]
+        ["WFM", "Handover to WFM: certified agents are added to the schedule and the real-time plan before they take live work alone."]
       ],
       records: "Certification form (T09) signed by Quality and the Account Manager, evaluation IDs. Live customer access opened in full only now.",
       exit: "Signed certificate. COPC requires verification before the job, after any program change, and at least once a year.",
