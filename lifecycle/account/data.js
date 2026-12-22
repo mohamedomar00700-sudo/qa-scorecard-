@@ -18,7 +18,7 @@ window.AL = {
   roles: {
     CL: { name: "Client", color: "#be185d" },
     EX: { name: "Executive (CEO / Deputy CEO)", short: "Executive", color: "#334155" },
-    BD: { name: "Business Development", short: "BD", color: "#9333ea" },
+    BD: { name: "Business Development (Sales, Pre-Sales / Solutions)", short: "BD", color: "#9333ea" },
     COM: { name: "Commercial", color: "#c2410c" },
     LEG: { name: "Legal", color: "#57534e" },
     FIN: { name: "Finance / Accounting", short: "Finance", color: "#15803d" },
@@ -32,10 +32,10 @@ window.AL = {
     MKT: { name: "Marketing", color: "#db2777" },
     CXO: { name: "Chief CX & Excellence Officer (CXO)", short: "CXO", color: "#1e3a8a" },
     MIS: { name: "MIS (Data, BI & Analytics)", short: "MIS", color: "#0891b2" },
-    CS: { name: "Client Success and Client CX", short: "Client Success", color: "#a21caf" },
+    CS: { name: "Client Success and Client CX (Governance)", short: "Client Success", color: "#a21caf" },
     PK: { name: "Product Knowledge Management", short: "Product Knowledge", color: "#0d9488" },
-    PRC: { name: "Process team (Process Excellence)", short: "Process team", color: "#65a30d" },
-    AUD: { name: "Auditing team (Internal Audit)", short: "Auditing", color: "#78716c" },
+    PRC: { name: "Process team (Process Excellence, Governance)", short: "Process team", color: "#65a30d" },
+    AUD: { name: "Auditing team (Internal Audit, Governance)", short: "Auditing", color: "#78716c" },
     FAC: { name: "Facility Management", short: "Facility", color: "#92400e" }
   },
   laneOrder: ["CL", "EX", "CXO", "BD", "COM", "LEG", "FIN", "PM", "OPS", "CS", "WFM", "MIS", "HR", "LD", "PK", "QA", "PRC", "AUD", "FAC", "IT", "MKT"],
@@ -99,7 +99,7 @@ window.AL = {
       purpose: "Understand exactly what the client needs before anyone prices it.",
       entry: "G1 passed.",
       steps: [
-        ["BD", "Discovery workshop", "Run the discovery workshop with the client using the Discovery Questionnaire (D02). Invite Operations; invite IT, WFM and Quality when systems, volumes or quality terms are discussed."],
+        ["BD", "Discovery workshop", "Pre-Sales / Solutions runs the discovery workshop with the client using the Discovery Questionnaire (D02). Invite Operations; invite IT, WFM and Quality when systems, volumes or quality terms are discussed."],
         ["CL", "Share volumes, processes, systems", "Share history and forecasts: contact volumes by channel, hour and day, average handle time, seasonality, current KPIs, scripts and process documents, systems and access rules."],
         ["OPS", "Operating model input", "Operating model: hours of operation, channels, languages, team structure, escalation paths, what the client keeps in-house."],
         ["WFM", "Volume and AHT assumptions", "Check volume and handle-time data and record the assumptions used for staffing."],
@@ -133,7 +133,7 @@ window.AL = {
         ["PRC", "Process flows", "Draw the process flows for the solution (SIPOC, contact and case flows) so the design and the price cover every step."],
         ["FAC", "Seats and site cost", "Confirm seat availability, layout and site cost (power, network, safety) for the staffing model."],
         ["FIN", "Cost model", "Build the cost model (D06): salaries and benefits, recruitment, training (paid or unpaid ramp), technology, facilities, overheads, management time, risk buffer."],
-        ["COM", "Pricing model and margin", "Choose the pricing model (per FTE, per hour, per transaction or outcome, or mixed), set minimum volumes, ramp and training charges, payment terms, and calculate the margin."],
+        ["COM", "Pricing model and margin", "Choose the pricing model (per FTE, per minute, per transaction or outcome-based, or mixed), set minimum volumes, ramp and training charges, payment terms, and calculate the margin."],
         ["COM", "Deal review", "Present the deal at the Deal Review (D07) with Finance, Operations and the Executive: price, margin, risks, assumptions, what we will not do."],
         ["EX", "Approve price and margin", "Approve the price and margin or send it back. Any deal below the minimum margin needs Executive approval in writing."]
       ],
@@ -195,15 +195,15 @@ window.AL = {
       purpose: "Pass the full deal, not just the contract, to the team that will deliver it.",
       entry: "G3 signed. Within 3 working days of signature.",
       steps: [
-        ["EX", "Assign PM and Account Manager", "Name the Program Manager (PM) for the launch and the Account Manager who will own the account afterwards."],
+        ["EX", "Assign PM, Account Manager and Client Success Manager", "Name the Program Manager (PM) from Program Management for the launch, the Account Manager who will run the account in Operations, and the Client Success Manager who will own the client relationship."],
         ["COM", "Deal Handover Pack", "Prepare the Deal Handover Pack (D10): contract summary, requirements, solution design, capacity and cost model, promises made, client contacts and decision makers, open risks and assumptions."],
         ["PM", "Internal kickoff", "Run the internal kickoff with BD, Commercial, Operations, HR, L&D, Quality, IT, WFM, MIS, Finance, Facility, the Process team and Product Knowledge. Walk through the Deal Handover Pack line by line."],
         ["OPS", "Challenge and accept", "Operations challenges anything unclear or undeliverable now, before the client kick-off."],
-        ["PM", "Handover acceptance signed", "PM and Account Manager sign the Handover Acceptance (part of D10). Open questions get an owner and a date."],
-        ["BD", "Stays as relationship sponsor", "BD stays involved as relationship sponsor through go-live and hands the client contact to the Account Manager."]
+        ["PM", "Handover acceptance signed", "The PM and the Client Success Manager sign the Handover Acceptance (part of D10). Open questions get an owner and a date."],
+        ["BD", "Stays as relationship sponsor", "BD stays involved as relationship sponsor through go-live and hands the client contact to the Client Success Manager."]
       ],
       records: "Deal Handover Pack, meeting minutes, signed acceptance with open-item list.",
-      exit: "G4: PM and Account Manager accept the handover in writing.",
+      exit: "G4: the PM and the Client Success Manager accept the handover in writing.",
       kpis: ["Handover on time"],
       deliverables: ["D10"]
     },
@@ -217,7 +217,7 @@ window.AL = {
       entry: "G4 accepted.",
       steps: [
         ["PM", "Project charter", "Write the project charter (D11): scope, go-live date, milestones, team, budget, governance, success criteria."],
-        ["PM", "External kickoff with the client", "External kickoff with the client before the implementation plan: introductions, timeline, responsibilities, what we need from the client and by when (content, access, trainers, data). Whether Commercial or the PM leads it is to be confirmed."],
+        ["PM", "External kickoff with the client", "External kickoff with the client before the implementation plan: introductions, timeline, responsibilities, what we need from the client and by when (content, access, trainers, data). The PM leads it as the central point of coordination between the client and the internal teams."],
         ["CL", "Name client contacts", "Name the client's project lead and owners for content, systems, quality and approvals."],
         ["PM", "Implementation plan and RAID log", "Implementation plan (D12) with one workstream per function, and a RAID log (risks, assumptions, issues, dependencies) reviewed every week."],
         ["LD", "Open the Account Pack", "Open the Account Pack checklist (Agent Lifecycle SOP Stage 0, A1 to A9) with an owner and date for each item."],
@@ -278,7 +278,7 @@ window.AL = {
         ["WFM", "Re-forecast", "Re-forecast and adjust schedules after the first two weeks of real data."],
         ["IT", "Priority IT support", "Priority support for system and telephony issues."],
         ["PM", "Handover review (G6)", "Handover review against criteria: KPIs and SLAs met for an agreed period (default 2 weeks in a row), no open critical issues, reports accepted by the client, agents certified, SOPs current. If the KPIs are not met, the PM stays in charge."],
-        ["OPS", "Accept the account (BAU)", "Account Manager signs the Operations Acceptance (D16). The PM closes the project with a lessons-learned session."]
+        ["OPS", "Accept the account (BAU)", "The Account Manager and the Client Success Manager sign the Operations Acceptance (D16). The PM closes the project with a lessons-learned session."]
       ],
       records: "Hypercare issue log, daily reports, exit review, Operations Acceptance, lessons learned.",
       exit: "G6: KPIs met and Operations accepts the account as business as usual, expected at about 3 months; the PM is released and comes back for any change or shrinkage.",
@@ -303,9 +303,9 @@ window.AL = {
         ["HR", "Backfill hiring and people policies", "Backfill hiring when WFM approves a seat, people policies, attendance, exits (Agent Lifecycle SOP Stages 1 to 3, 8, 10)."],
         ["OPS", "Stay interviews", "Hold stay interviews with tenured agents and act on what they raise, with HR."],
         ["PK", "Knowledge updates", "Keep the knowledge base current with client changes; close knowledge gaps that Quality finds."],
-        ["OPS", "Governance calendar", "Governance calendar (D17): daily or weekly operations call, monthly business review (MBR) with KPIs, issues and actions; quarterly business review (QBR) with leadership on value, improvements and the roadmap."],
-        ["CS", "Client success", "The Client Success Manager owns account health, QBR preparation and the renewal and growth pipeline, with Operations and BD."],
-        ["CS", "Quarterly survey", "Client CX runs the quarterly survey (D25) and agrees action plans with Operations and Quality. Survey type to be confirmed."],
+        ["CS", "Governance calendar", "Governance calendar (D17): Operations runs the daily or weekly operations call; the Client Success Manager runs the monthly business review (MBR) on KPIs, issues and actions, and the quarterly business review (QBR) with leadership on value, improvements and the roadmap."],
+        ["CS", "Client success", "The Client Success Manager owns account health, the MBRs and QBRs, and the renewal and growth pipeline, with Operations and BD."],
+        ["CS", "Quarterly survey", "Client CX runs the quarterly client survey (D25: CSAT, NPS and CES) and agrees action plans with Operations and Quality."],
         ["FIN", "Invoice and collect", "Invoice on the agreed cycle with the agreed backup data; apply credits or penalties per contract; track collection."],
         ["OPS", "Account health score", "Monthly Account Health Score (D18): SLAs, quality, attrition, client satisfaction, margin, open risks. Red accounts get a recovery plan."],
         ["AUD", "Audits", "Audit operations, Quality, WFM, training and data compliance against SOPs and the contract (D26); track corrective actions."],
@@ -387,11 +387,11 @@ window.AL = {
     ["H2", 2, "BD", "OPS, WFM, IT, QA, L&D", "Client requirements for solution design", "Client confirmed the Requirements Summary in writing", "Stage 2 exit"],
     ["H3", 3, "COM", "BD", "Approved price and solution for the proposal", "Deal Review signed with margin and limits", "G2"],
     ["H4", 4, "BD", "LEG", "Award and agreed terms for the contract", "Written award; negotiation log matches the approved limits", "Award"],
-    ["H5", 6, "COM / BD", "PM + Account Manager", "Deal Handover Pack", "Handover meeting held; acceptance signed; open items owned", "G4"],
+    ["H5", 6, "COM / BD", "PM + Client Success Manager", "Deal Handover Pack", "Handover meeting held; acceptance signed; open items owned", "G4"],
     ["H6", 7, "WFM", "HR", "Headcount request per hiring wave", "Approved capacity and headcount plan with start dates (Agent Lifecycle SOP T03)", "Plan baselined"],
     ["H7", 8, "HR", "L&D", "New hires for training", "Signed HR-to-L&D handover sheet (Agent Lifecycle SOP T06)", "Agent SOP Stage 3"],
     ["H8", 8, "L&D / Quality", "Operations", "Certified agents for live work", "Certification signed (Agent Lifecycle SOP T09)", "Agent SOP Stage 6"],
-    ["H9", 9, "PM", "Operations (Account Manager)", "Stable account in business as usual", "Hypercare exit criteria met; Operations Acceptance signed", "G6"],
+    ["H9", 9, "PM", "Operations and Client Success", "Stable account in business as usual", "Hypercare exit criteria met; Operations Acceptance signed", "G6"],
     ["H10", 10, "Operations", "Finance", "Monthly billing data", "Volumes, hours or FTE and SLA results agreed with the client", "Monthly"],
     ["H11", 11, "Operations", "Commercial", "Renewal or change pack", "Performance, margin and client satisfaction summary", "G7"],
     ["H12", 12, "Operations", "HR, IT, Finance", "Exit plan actions", "Exit plan signed; dates fixed", "Account closed"],
@@ -415,7 +415,7 @@ window.AL = {
     ["D14", "Go-live readiness checklist (go / no-go)", 8, "PM"],
     ["D15", "Governance of operations plan, issue log and exit criteria", 9, "PM"],
     ["D16", "Operations acceptance (handover to business as usual)", 9, "Operations"],
-    ["D17", "Governance calendar and MBR / QBR templates", 10, "Operations"],
+    ["D17", "Governance calendar and MBR / QBR templates", 10, "Client Success"],
     ["D18", "Account health score", 10, "Operations"],
     ["D19", "Change request form", 11, "Operations"],
     ["D20", "Renewal review", 11, "Commercial"],
@@ -466,7 +466,7 @@ window.AL = {
       id: "g4",
       title: "G4 Handover: before the client kick-off",
       owner: "PM",
-      items: ["Signed contract and schedules shared with PM and Operations", "Deal Handover Pack complete (D10)", "Every promise made in sales listed", "Client contacts and decision makers listed", "Internal kickoff held with all functions", "Open questions have an owner and a date", "PM and Account Manager signed the acceptance"]
+      items: ["Signed contract and schedules shared with PM and Operations", "Deal Handover Pack complete (D10)", "Every promise made in sales listed", "Client contacts and decision makers listed", "Internal kickoff held with all functions", "Open questions have an owner and a date", "PM and Client Success Manager signed the acceptance"]
     },
     {
       id: "g5",
@@ -488,23 +488,16 @@ window.AL = {
     }
   ],
   assumptions: [
-    ["Q1", "Commercial", "Is Commercial a separate team, or part of BD or Finance? The SOP treats it as a role (pricing, deal review, contract terms) that can sit in either."],
-    ["Q2", "Program Manager", "Is there a Program Manager role today? If not, who runs launches: someone from CX, BD, or a named Program Manager per launch? The SOP needs one named Program Manager per launch."],
-    ["Q3", "Process owner", "Who owns this SOP: the Chief CX & Excellence Officer (proposed), the Deputy CEO, or a PMO?"],
-    ["Q4", "Approvals", "Who approves bid / no-bid, price and margin, and who signs contracts? Is there a minimum margin or approval limits?"],
-    ["Q5", "Legal", "Does the legal representative review every contract, or only non-standard ones? Is there a standard contract template?"],
-    ["Q6", "Pricing model", "Which pricing models does Tech Source use (per FTE, per hour, per transaction, outcome-based)? Are training and ramp-up charged to the client?"],
-    ["Q7", "Recruiting before signature", "Is hiring ever started before the contract is signed? Under what written approval?"],
-    ["Q8", "Governance of operations", "The PM leads the live account until the KPIs are met, expected at about 3 months. Is 2 weeks in a row of met KPIs the right exit rule?"],
-    ["Q9", "Account Manager", "Is the Account Manager a separate role from the operations or team lead role on each account?"],
-    ["Q10", "Systems", "Is there a CRM or tracker for the sales pipeline, and a shared place to store contracts and handover packs?"],
-    ["Q11", "Governance", "Do clients get MBRs and QBRs today? Who presents them?"],
-    ["Q12", "Group accounts", "For accounts from group companies, which steps (proposal, negotiation) are shortened, and which gates still apply?"],
-    ["Q13", "Go / no-go on ROI", "Is the CXO's go / no-go on ROI a new gate after discovery, or does it replace G1 bid / no-bid?"],
-    ["Q14", "External kickoff", "Does Commercial or the PM lead the external kickoff with the client?"],
-    ["Q15", "Quarterly survey", "Is the quarterly survey a client survey (CSAT, NPS, CES) or an employee survey?"],
-    ["Q16", "Headcount request", "Does WFM raise the headcount request for every seat, or Operations?"],
-    ["Q17", "Product Knowledge", "Is Product Knowledge Management a separate team, or part of L&D?"]
+    ["Q1", "Commercial", "Is Commercial a separate team, or the Sales team inside BD?", "Proposed: Commercial is the Sales team in BD (pricing, proposal, negotiation, contract terms); Pre-Sales / Solutions does discovery and solution design; Finance protects the margin."],
+    ["Q2", "Process owner", "Who owns this SOP?", "Proposed: the CXO owns it; Process Excellence writes and updates it; Internal Audit checks that it is followed."],
+    ["Q3", "Approvals", "Who approves bid / no-bid, price and margin, and who signs contracts? Is there a minimum margin or approval limits?", "Proposed: BD approves bid / no-bid; Finance and the CXO approve the price at the Deal Review against a minimum margin set by Finance; deals below it go to the CEO, and the CEO or an authorised signatory signs every contract."],
+    ["Q4", "Legal", "Does Legal review every contract, or only non-standard ones? Is there a standard contract template?", "Proposed: one standard MSA and SOW template; Legal (in-house or external counsel) reviews every new contract and any non-standard clause; renewals on unchanged terms skip the full review."],
+    ["Q5", "Recruiting before signature", "Is hiring ever started before the contract is signed? Under what written approval?", "No by default. Only with a signed letter of intent or written client commitment and the Executive's written approval, and only for the first training batch."],
+    ["Q6", "Governance of operations", "The PM leads the live account until the KPIs are met, expected at about 3 months. Is 2 weeks in a row of met KPIs the right exit rule?", "Yes: KPIs and SLAs met 2 weeks in a row (4 for complex or high-volume accounts), no open critical issues, and written sign-off by Operations and the client."],
+    ["Q7", "Systems", "Is there a CRM or tracker for the sales pipeline, and a shared place to store contracts and handover packs?", "Proposed: one CRM or pipeline tracker owned by BD, and one access-controlled shared folder for contracts and handover packs, owned by BD with Legal."],
+    ["Q8", "Group accounts", "For accounts from group companies, which steps (proposal, negotiation) are shortened, and which gates still apply?", "Skip the competitive proposal and negotiation; keep discovery, the ROI go / no-go, a signed SOW with SLAs, and every launch gate from G4 to G7."],
+    ["Q9", "Go / no-go on ROI", "Is the CXO's go / no-go on ROI a new gate after discovery, or does it replace G1 bid / no-bid?", "Keep both: G1 bid / no-bid is the early fit check; the go / no-go on ROI is a second gate after discovery, before any solution or price."],
+    ["Q10", "Headcount request", "Does WFM raise the headcount request for every seat, or Operations?", "WFM raises it for every seat from the capacity plan; Operations confirms and HR hires against it."]
   ],
   glossary: [
     ["Program Manager (PM)", "The Program Management role that leads the launch from the internal kickoff to the handover to Operations (G6), and steps back in for any change or shrinkage. In this SOP, PM always means Program Manager."],
@@ -521,7 +514,7 @@ window.AL = {
     ["Go / no-go (G5)", "The readiness review that decides whether the account goes live on the planned date."],
     ["Governance of operations (hypercare)", "The period after go-live when the PM leads the account with extra support and daily reviews until the KPIs are met, then hands it to Operations (about 3 months)."],
     ["BAU", "Business as usual: the account runs under normal Operations management."],
-    ["MBR / QBR", "Monthly and quarterly business reviews with the client."],
+    ["MBR / QBR", "Monthly and quarterly business reviews with the client, run by the Client Success Manager."],
     ["Account Pack", "The account's inputs to the Agent Lifecycle SOP (hiring profile, curriculum, scorecard, KB, systems, targets, client obligations)."],
     ["Seat decision", "WFM's decision, each time a seat opens (resignation, termination, promotion), to hire again through a backfill request or close the seat."],
     ["RACI", "R = does the work, A = accountable (closes the gate), C = consulted before, I = informed after."]

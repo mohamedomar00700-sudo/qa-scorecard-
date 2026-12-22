@@ -22,7 +22,7 @@
   $("#byline").textContent = `${m.code} · v${m.version} · by ${m.author}, ${m.authorRole}`;
   $("#foot").innerHTML = `<b>${esc(m.title)}</b> (${esc(m.code)}), version ${esc(m.version)}, updated ${esc(m.updated)}.<br>Prepared by <b>${esc(m.author)}, ${esc(m.authorRole)}</b>, at the request of the ${esc(m.requestedBy)}. Process owner: ${esc(m.owner)}. Companion to the <a href="${m.companionUrl}">${esc(m.companion)}</a>.`;
 
-  const TABS = [["full", "Full picture"], ["map", "Account stages"], ["lanes", "Swimlanes"], ["handoffs", "Handoffs"], ["raci", "Who owns what"], ["outputs", "Deliverables"], ["kpis", "KPIs & timeline"], ["checks", "Gate checklists"], ["confirm", "To confirm"], ["glossary", "Definitions"]];
+  const TABS = [["full", "Full picture"], ["map", "Account stages"], ["lanes", "Swimlanes"], ["handoffs", "Handoffs"], ["raci", "Who owns what"], ["outputs", "Deliverables"], ["kpis", "KPIs & timeline"], ["checks", "Gate checklists"], ["confirm", "Open points"], ["glossary", "Definitions"]];
   const hashFor = (t, p) => "#" + t + (p ? "/" + encodeURIComponent(p) : "");
   function parseHash() {
     const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf("/");
@@ -106,8 +106,8 @@
     D.kpis.map(k => row(k.map((c, i) => `<td>${i === 0 ? "<b>" + esc(c) + "</b>" : esc(c)}</td>`), `class="link" tabindex="0" data-peek="kpi-${esc(k[0])}"`)).join("") + "</tbody>";
   $("#timeT").innerHTML = `<thead>${row(["<th>Phase</th>", "<th>Indicative length</th>", "<th>Note</th>"])}</thead><tbody>` +
     D.timeline.map(t => row([`<td><b>${esc(t[0])}</b></td>`, `<td>${esc(t[1])}</td>`, `<td>${esc(t[2])}</td>`])).join("") + "</tbody>";
-  $("#qT").innerHTML = `<thead>${row(["<th>#</th>", "<th>Topic</th>", "<th>Question to confirm</th>"])}</thead><tbody>` +
-    D.assumptions.map(a => row([`<td><b>${a[0]}</b></td>`, `<td>${esc(a[1])}</td>`, `<td>${esc(a[2])}</td>`])).join("") + "</tbody>";
+  $("#qT").innerHTML = `<thead>${row(["<th>#</th>", "<th>Topic</th>", "<th>Question to confirm</th>", "<th>Recommended</th>"])}</thead><tbody>` +
+    D.assumptions.map(a => row([`<td><b>${a[0]}</b></td>`, `<td>${esc(a[1])}</td>`, `<td>${esc(a[2])}</td>`, `<td>${esc(a[3] || "")}</td>`])).join("") + "</tbody>";
   $("#gloT").innerHTML = `<thead>${row(["<th>Term</th>", "<th>Meaning</th>"])}</thead><tbody>` +
     D.glossary.map(g => row([`<td><b>${esc(g[0])}</b></td>`, `<td>${esc(g[1])}</td>`])).join("") + "</tbody>";
   $("#srcs").innerHTML = D.sources.map(([t, u]) => `<li><a href="${u}" ${u.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${esc(t)}</a></li>`).join("");
@@ -182,7 +182,7 @@
     }
     if (key.startsWith("q-")) {
       const a = D.assumptions.find(x => x[0] === key.slice(2)); if (!a) return null;
-      return { crumb: `To confirm › <b>${a[0]}</b>`, body: `<span class="num" style="font-size:12px;color:var(--muted);font-weight:600">TO CONFIRM ${a[0]}</span><h2 id="peekTitle">${esc(a[1])}</h2><p>${esc(a[2])}</p>` };
+      return { crumb: `To confirm › <b>${a[0]}</b>`, body: `<span class="num" style="font-size:12px;color:var(--muted);font-weight:600">TO CONFIRM ${a[0]}</span><h2 id="peekTitle">${esc(a[1])}</h2><p>${esc(a[2])}</p>${a[3] ? `<p><b>Recommended:</b> ${esc(a[3])}</p>` : ""}` };
     }
     return null;
   }
@@ -256,7 +256,7 @@
   D.deliverables.forEach(d => idx.push({ where: "Deliverable", title: d[0] + " " + d[1], text: "Stage " + d[2] + " · " + d[3], go: "stage-" + d[2] }));
   D.kpis.forEach(k => idx.push({ where: "KPI", title: k[0], text: k[1] + " · target " + k[3], go: "kpi-" + k[0] }));
   D.checklists.forEach(c => c.items.forEach(it => idx.push({ where: "Checklist", title: c.title, text: it, go: "check-" + c.id })));
-  D.assumptions.forEach(a => idx.push({ where: "To confirm", title: a[0] + " " + a[1], text: a[2], go: "q-" + a[0] }));
+  D.assumptions.forEach(a => idx.push({ where: "To confirm", title: a[0] + " " + a[1], text: a[2] + " " + (a[3] || ""), go: "q-" + a[0] }));
   D.glossary.forEach(g => idx.push({ where: "Definition", title: g[0], text: g[1], go: "term-" + g[0] }));
   const hl = (s, terms) => { let out = esc(s); terms.forEach(t => { if (t.length > 1) out = out.replace(new RegExp("(" + esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>"); }); return out; };
   function snippet(text, term) {
