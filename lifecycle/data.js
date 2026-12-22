@@ -4,24 +4,22 @@ window.LC = {
   meta: {
     title: "Agent Lifecycle SOP",
     code: "TS-LD-SOP-001",
-    version: "1.2 (draft for review)",
+    version: "1.3 (draft for review)",
     author: "Mohamed Omar",
     authorRole: "Learning & Development Head",
     requestedBy: "Chief CX & Excellence Officer",
-    updated: "14 Dec 2026",
+    updated: "22 Dec 2026",
     scope: "All Tech Source contact-center and BPO accounts (inbound, outbound, chat, WhatsApp, back office)"
   },
-
   roles: {
-    HR:  { name: "HR", color: "#b45309" },
-    LD:  { name: "L&D", color: "#1d4ed8" },
-    QA:  { name: "Quality", color: "#7c3aed" },
+    HR: { name: "HR", color: "#b45309" },
+    LD: { name: "L&D", color: "#1d4ed8" },
+    QA: { name: "Quality", color: "#7c3aed" },
     OPS: { name: "Operations / TL", color: "#047857" },
     WFM: { name: "WFM / RTM", color: "#0e7490" },
-    IT:  { name: "IT", color: "#475569" },
-    CL:  { name: "Client", color: "#be185d" }
+    IT: { name: "IT", color: "#475569" },
+    CL: { name: "Client", color: "#be185d" }
   },
-
   principles: [
     ["Same process, account-specific content", "The stages, gates and records are fixed. Skills, curriculum, scorecard and targets come from the account's Account Pack."],
     ["Verify before the customer", "No agent handles live customers alone before passing certification against written, objective thresholds."],
@@ -30,16 +28,30 @@ window.LC = {
     ["Fair, documented people decisions", "Warnings, promotions and exits follow HR policy and Egyptian labour law; this SOP never replaces them."],
     ["Close the loop", "Exit, QA and attrition data feed back into hiring profiles and training every quarter."]
   ],
-
   phases: [
-    { id: "hire", name: "Attract and hire", stages: [0, 1, 2, 3] },
-    { id: "ready", name: "Get ready", stages: [4, 5, 6] },
-    { id: "perform", name: "Perform, grow or leave", stages: [7, 8, 9, 10] }
+    {
+      id: "hire",
+      name: "Attract and hire",
+      stages: [0, 1, 2, 3]
+    },
+    {
+      id: "ready",
+      name: "Get ready",
+      stages: [4, 5, 6]
+    },
+    {
+      id: "perform",
+      name: "Perform, grow or leave",
+      stages: [7, 8, 9, 10]
+    }
   ],
-
   stages: [
     {
-      n: 0, name: "Account readiness", short: "Account Pack", owner: "LD", gate: "Pack signed off",
+      n: 0,
+      name: "Account readiness",
+      short: "Account Pack",
+      owner: "LD",
+      gate: "Pack signed off",
       purpose: "No hiring starts until the account's Account Pack is signed off. This is the only place where account-specific content enters the lifecycle; every later stage reads from it.",
       entry: "A new account is signed, an existing account adds a line of business, or the client changes its process.",
       steps: [
@@ -57,11 +69,15 @@ window.LC = {
       templates: ["T01", "T02"]
     },
     {
-      n: 1, name: "Headcount request and sourcing", short: "Sourcing", owner: "HR", gate: "Candidates booked",
+      n: 1,
+      name: "Headcount request and sourcing",
+      short: "Sourcing",
+      owner: "HR",
+      gate: "Candidates booked",
       purpose: "Find enough of the right candidates, on time, for the requested batch.",
-      entry: "Account Pack A1 to A3 approved; Operations raises a headcount request.",
+      entry: "Account Pack A1 to A3 approved; WFM raises a headcount request from the capacity plan, or after it decides to backfill an open seat.",
       steps: [
-        ["OPS", "Submit the Headcount Request Form (T03): number of agents, language, shift, start date, reason (launch, growth, backfill), budget line."],
+        ["WFM", "Submit the Headcount Request Form (T03): number of agents, language, shift, start date, reason (launch, growth, backfill), budget line."],
         ["HR", "Check the internal pool first: idle or bench staff, agents on other accounts who asked to move, former agents eligible for rehire. Internal candidates still pass Stage 2."],
         ["HR", "Plan sourcing for 1.2 to 1.5 times the needed seats per batch to cover no-shows and drop-outs (adjust from the account's history after two batches)."],
         ["HR", "Publish the job ad from the account's hiring profile, never a generic template, and open referral channels."]
@@ -72,7 +88,11 @@ window.LC = {
       templates: ["T03"]
     },
     {
-      n: 2, name: "Selection and offer", short: "Selection", owner: "HR", gate: "Offers signed",
+      n: 2,
+      name: "Selection and offer",
+      short: "Selection",
+      owner: "HR",
+      gate: "Offers accepted",
       purpose: "Hire only candidates who meet every minimum skill in the account's hiring profile. HR runs the process; Operations (the hiring manager) decides fit; L&D scores the assessments; the client joins only where the contract gives it that right.",
       entry: "Candidates booked for assessment.",
       steps: [
@@ -82,17 +102,21 @@ window.LC = {
         ["OPS", "Final interview with HR: attitude, availability, shift fit, motivation. Operations gives the final hire or no-hire on fit."],
         ["CL", "Client interview or approval, only where the contract requires it (Account Pack A9): after the Operations interview, so the client sees only candidates Tech Source already accepts."],
         ["HR", "Decision with Operations: hire only if every minimum skill is met and Operations accepts the candidate; HR confirms and records it. A failed knock-out is overridden only with written approval from the Chief CX & Excellence Officer."],
-        ["HR", "Offer and pre-employment: offer letter, contract, documents, background or medical checks the account requires."]
+        ["HR", "Job offer and pre-employment: offer letter, documents, background or medical checks the account requires. The employment contract is signed after go-live (to be confirmed)."]
       ],
       records: "Scored assessment sheet per candidate (T04), interview notes, offer acceptance. Unsuccessful candidates stay in the pool for 6 months.",
-      exit: "Signed offers for the batch plus a reserve list.",
+      exit: "Accepted job offers for the batch plus a reserve list.",
       kpis: ["Selection pass rate", "Show-up rate"],
       templates: ["T02", "T04"]
     },
     {
-      n: 3, name: "Onboarding and HR handover", short: "Onboarding", owner: "HR", gate: "Handover signed",
+      n: 3,
+      name: "Onboarding and HR handover",
+      short: "Onboarding",
+      owner: "HR",
+      gate: "Handover signed",
       purpose: "Day 1 ready: employee file complete, training access working, batch formally handed to L&D.",
-      entry: "Signed offers. Timing: day 1, before training starts.",
+      entry: "Accepted offers. Timing: day 1, before training starts.",
       steps: [
         ["HR", "Complete the employee file and payroll set-up; agent signs code of conduct, confidentiality and data-protection undertakings."],
         ["HR", "Access wave 1 (training access): send IT the access request as soon as offers are accepted, listing each new hire and the training systems from Account Pack A6 (KB, CRM sandbox, training materials; company email only if the account uses it during training). No live customer systems in wave 1."],
@@ -108,7 +132,11 @@ window.LC = {
       templates: ["T05", "T06"]
     },
     {
-      n: 4, name: "Initial training and shadowing", short: "Training + shadowing", owner: "LD", gate: "Exam + shadowing",
+      n: 4,
+      name: "Initial training and shadowing",
+      short: "Training + shadowing",
+      owner: "LD",
+      gate: "Exam + shadowing",
       purpose: "Build the knowledge and skills the account needs, verified by an exam and a role play.",
       entry: "Signed handover. Duration as set in the account's curriculum (A3).",
       steps: [
@@ -128,7 +156,11 @@ window.LC = {
       templates: ["T07", "T18"]
     },
     {
-      n: 5, name: "Nesting", short: "Nesting", owner: "OPS", gate: "Ramp targets met",
+      n: 5,
+      name: "Nesting",
+      short: "Nesting",
+      owner: "OPS",
+      gate: "Ramp targets met",
       purpose: "A protected period of live work with extra support and lighter targets.",
       entry: "Exam passed. The length is set per account in the Account Pack (A8), from a few days for a simple account to several weeks for a complex one, and can be shortened when the business needs agents live sooner. It is a maximum: agents leave nesting when they meet the exit criteria, not when the days run out.",
       steps: [
@@ -148,7 +180,12 @@ window.LC = {
       templates: ["T08", "T18"]
     },
     {
-      n: 6, name: "Certification", short: "Certification", owner: "QA", gate: "Certified", key: true,
+      n: 6,
+      name: "Certification",
+      short: "Certification",
+      owner: "QA",
+      gate: "Certified",
+      key: true,
       purpose: "The one hard gate: no agent handles customers alone before it.",
       entry: "Nominated from nesting.",
       steps: [
@@ -158,7 +195,8 @@ window.LC = {
         ["QA", "Pass: each interaction at or above the account's pass mark (default 85%) with no critical error."],
         ["QA", "Conditional pass when eligible traffic is short: one live interaction replaced by an extra role play, confirmed by 2 random live evaluations in the first 2 weeks."],
         ["QA", "Fail: back to nesting with a coaching plan; one re-certification within 5 working days. A second fail goes to probation review with HR."],
-        ["WFM", "Switch the agent from Nesting to Production in reports on the certification date."]
+        ["WFM", "Switch the agent from Nesting to Production in reports on the certification date."],
+        ["QA", "WRF (to be confirmed): a step right after certification; its meaning and owner are open points."]
       ],
       records: "Certification form (T09) signed by Quality and the Account Manager, evaluation IDs. Live customer access opened in full only now.",
       exit: "Signed certificate. COPC requires verification before the job, after any program change, and at least once a year.",
@@ -166,7 +204,11 @@ window.LC = {
       templates: ["T09"]
     },
     {
-      n: 7, name: "Production, QA and coaching", short: "Production", owner: "OPS", gate: "Ongoing",
+      n: 7,
+      name: "Production, QA and coaching",
+      short: "Production",
+      owner: "OPS",
+      gate: "Ongoing",
       purpose: "Keep quality at standard through monitoring, fast coaching and calibration.",
       entry: "Certified.",
       steps: [
@@ -176,7 +218,8 @@ window.LC = {
         ["OPS", "Coach a sample of passed evaluations too, to reinforce good behaviour."],
         ["OPS", "Repeated critical errors follow a ladder: (1) coaching and follow-up evaluation, (2) extra evaluations and a written plan, (3) off live work for retraining and re-certification, (4) review with Team Leader, HR and the CX head. A clean period moves one step down."],
         ["QA", "Calibrate every evaluator (Quality and Team Leaders) at least quarterly against a reference score, attribute by attribute."],
-        ["LD", "Knowledge changes: minor changes need a read receipt; changes to what agents say or do need a short quiz (pass 80%) and a two-week Quality focus."]
+        ["LD", "Knowledge changes: minor changes need a read receipt; changes to what agents say or do need a short quiz (pass 80%) and a two-week Quality focus."],
+        ["WFM", "Schedules, adherence and real-time management for every certified agent; MIS reports the KPIs that Quality and the Team Leader use. Quality findings go to the Team Leader for coaching and to L&D for refreshers."]
       ],
       records: "Evaluation IDs in the QA tool, coaching log (T10), calibration results (T11), knowledge-update quiz results.",
       exit: "Ongoing stage.",
@@ -185,7 +228,11 @@ window.LC = {
       templates: ["T10", "T11"]
     },
     {
-      n: 8, name: "Performance management", short: "Performance", owner: "OPS", gate: "Monthly review",
+      n: 8,
+      name: "Performance management",
+      short: "Performance",
+      owner: "OPS",
+      gate: "Monthly review",
       purpose: "A fair, documented monthly view of each agent, with support before sanctions.",
       entry: "Agent in production.",
       steps: [
@@ -193,7 +240,8 @@ window.LC = {
         ["OPS", "Monthly 1-to-1: results, one strength, one goal, support needed. Signed by both (T12)."],
         ["OPS", "Bands: Exceeds, Meets, Below. Two months Below in a row triggers a PIP (T13) agreed with HR. The PIP length follows the company's HR policy and penalties regulation (commonly 30 to 90 days); no law fixes it."],
         ["HR", "PIP outcome: pass, extend once, or HR disciplinary or exit route. Probation reviews at the end of months 1, 2 and 3 use the same evidence."],
-        ["OPS", "Recognise monthly top performers; results feed the talent pool."]
+        ["OPS", "Recognise monthly top performers; results feed the talent pool."],
+        ["OPS", "Stay interviews with tenured agents, with HR; act on what they raise."]
       ],
       records: "Monthly scorecard, signed 1-to-1 forms, PIP documents, probation decisions.",
       exit: "Monthly cycle.",
@@ -201,7 +249,11 @@ window.LC = {
       templates: ["T12", "T13"]
     },
     {
-      n: 9, name: "Development and promotion", short: "Development", owner: "LD", gate: "Promotion panel",
+      n: 9,
+      name: "Development and promotion",
+      short: "Development",
+      owner: "LD",
+      gate: "Promotion panel",
       purpose: "Grow leaders from inside with the same fair rules for everyone.",
       entry: "Agent in production and in good standing.",
       steps: [
@@ -209,7 +261,8 @@ window.LC = {
         ["HR", "Eligibility (defaults): 6 months on the account, Meets or Exceeds in 3 of the last 4 months, no active warning or PIP, certification current."],
         ["LD", "Selection: internal posting, case, role play, panel with Operations, HR and L&D (T14)."],
         ["LD", "Readiness programme for promoted staff (coaching, KPI management, people policies) within their first 60 days."],
-        ["LD", "Individual development plans for the talent pool, reviewed quarterly (T15)."]
+        ["LD", "Individual development plans for the talent pool, reviewed quarterly (T15)."],
+        ["WFM", "A promotion opens a seat on the account: WFM decides whether to backfill it (back to Stage 1) or close it."]
       ],
       records: "Eligibility check, assessment results, promotion letter, development plan.",
       exit: "Promotion letter or development plan.",
@@ -217,7 +270,11 @@ window.LC = {
       templates: ["T14", "T15"]
     },
     {
-      n: 10, name: "Exit and offboarding", short: "Exit", owner: "HR", gate: "Clearance done",
+      n: 10,
+      name: "Exit and offboarding",
+      short: "Exit",
+      owner: "HR",
+      gate: "Clearance done",
       purpose: "Leave cleanly, keep the learning, close every access.",
       entry: "Resignation, termination, end of contract or account closure.",
       steps: [
@@ -228,32 +285,30 @@ window.LC = {
         ["HR", "Exit interview for every leaver (by HR, not the direct Team Leader) with reason codes (T16)."],
         ["IT", "Revoke all access on the last working day; the same hour for terminations. Equipment, badge and client data returned."],
         ["OPS", "Hand open follow-ups and customer promises to the Team Leader."],
-        ["HR", "Final settlement and rehire flag (eligible, eligible with conditions, not eligible)."]
+        ["HR", "Final settlement and rehire flag (eligible, eligible with conditions, not eligible)."],
+        ["WFM", "Seat decision: every exit opens a seat; WFM decides within the capacity plan whether to backfill it (back to Stage 1) or close it."]
       ],
       records: "Resignation or termination letter, exit interview, access revocation log, clearance form (T17), rehire flag.",
       exit: "Clearance form complete.",
-      notes: "Feedback loop: HR reports exit reasons and early-attrition patterns to L&D and Operations every quarter to update the hiring profile and training.",
+      notes: "Feedback loop: HR reports exit reasons and early-attrition patterns to L&D and Operations every quarter to update the hiring profile and training. Every exit and promotion opens a seat that goes to WFM's seat decision.",
       kpis: ["90-day attrition", "Exit interview coverage"],
       templates: ["T16", "T17"]
     }
   ],
-
   raci: [
-    // HR, LD, QA, OPS, CL, IT
-    ["C", "A/R", "R", "R", "C", "R"],
-    ["A/R", "C", "I", "R", "I", "I"],
-    ["A/R", "R", "C", "R", "C", "I"],
-    ["A/R", "R", "I", "C", "I", "R"],
-    ["I", "A/R", "C", "C", "C", "C"],
-    ["I", "R", "R", "A/R", "I", "I"],
-    ["I", "R", "A/R", "C", "C", "I"],
-    ["I", "C", "R", "A/R", "I", "I"],
-    ["R", "C", "R", "A/R", "I", "I"],
-    ["R", "A/R", "C", "R", "I", "I"],
-    ["A/R", "I", "I", "R", "I", "R"]
+    ["C", "A/R", "R", "R", "C", "R", "C"],
+    ["A/R", "C", "I", "R", "I", "I", "R"],
+    ["A/R", "R", "C", "R", "C", "I", "I"],
+    ["A/R", "R", "I", "C", "I", "R", "I"],
+    ["I", "A/R", "C", "C", "C", "C", "I"],
+    ["I", "R", "R", "A/R", "I", "I", "C"],
+    ["I", "R", "A/R", "C", "C", "I", "I"],
+    ["I", "C", "R", "A/R", "I", "I", "R"],
+    ["R", "C", "R", "A/R", "I", "I", "C"],
+    ["R", "A/R", "C", "R", "I", "I", "C"],
+    ["A/R", "I", "I", "R", "I", "R", "R"]
   ],
-  raciCols: ["HR", "L&D", "Quality", "Operations", "Client", "IT"],
-
+  raciCols: ["HR", "L&D", "Quality", "Operations", "Client", "IT", "WFM"],
   pack: [
     ["A1", "Hiring profile", "Minimum skills to hire with thresholds (language, typing, systems literacy, sales or service aptitude), knock-out criteria, preferred background", "L&D + Operations", "Account Manager, client if the contract requires"],
     ["A2", "Selection toolkit", "Tests, role-play scenarios, interview guide and scoring rubric aligned to A1", "L&D", "HR + Account Manager"],
@@ -265,7 +320,6 @@ window.LC = {
     ["A8", "Nesting and certification criteria", "Nesting length (maximum) and exit criteria, certification components (exam, role play, live evaluations), thresholds, retake rule", "Quality + L&D", "Chief CX & Excellence Officer"],
     ["A9", "Client obligations", "Contractual SLAs, background checks, confidentiality, data rules, client approvals", "Account Manager", "Account Manager"]
   ],
-
   access: [
     ["Wave 1: training systems", "HR", "IT", "When offers are accepted", "1 working day before day 1"],
     ["Wave 2: live systems", "L&D", "Access owner: IT or WFM/RTM (CC HR, TL)", "3 working days before shadowing", "End of last training day"],
@@ -273,9 +327,8 @@ window.LC = {
     ["Drop-out closure", "L&D", "IT (CC HR)", "Same day the agent leaves training", "Same day"],
     ["Exit closure", "HR", "IT", "Notice of last working day", "Last working day (same hour if terminated)"]
   ],
-
   kpis: [
-    ["Time to fill", "Days from approved request to signed offers", "HR", "21 days or less", "Per batch"],
+    ["Time to fill", "Days from approved request to accepted offers", "HR", "21 days or less", "Per batch"],
     ["Recruitment on-time", "Batches started on the requested date / all batches", "HR", "95% or more", "Quarterly"],
     ["Selection pass rate", "Candidates hired / candidates assessed", "HR", "Tracked, no target", "Per batch"],
     ["Show-up rate", "Agents present on day 1 / offers accepted", "HR", "90% or more", "Per batch"],
@@ -288,9 +341,9 @@ window.LC = {
     ["90-day attrition", "Leavers within 90 days of start / starters", "HR", "30% or less", "Monthly"],
     ["Monthly attrition", "Leavers in month / average headcount", "HR", "Set per account", "Monthly"],
     ["Internal promotion rate", "Leadership roles filled internally / all filled", "L&D", "60% or more", "Yearly"],
-    ["Exit interview coverage", "Exit interviews done / leavers", "HR", "90% or more", "Quarterly"]
+    ["Exit interview coverage", "Exit interviews done / leavers", "HR", "90% or more", "Quarterly"],
+    ["Backfill time", "Days from a seat opening to a new agent in production", "WFM + HR", "Tracked", "Monthly"]
   ],
-
   templates: [
     ["T01", "Account Pack checklist (A1 to A9)", 0, "L&D"],
     ["T02", "Hiring profile: minimum skills to hire", 2, "L&D + Ops"],
@@ -311,40 +364,32 @@ window.LC = {
     ["T17", "Offboarding clearance and access revocation", 10, "HR + IT"],
     ["T18", "Nesting and go-live notification to WFM/RTM", 5, "L&D"]
   ],
-
   checklists: [
-    { id: "batch", title: "Before a batch starts training", owner: "L&D", items: [
-      "Account Pack A1 to A3 approved and current",
-      "Signed handover sheet received from HR",
-      "All training logins tested for every agent",
-      "Training room, headsets and recorded calls ready",
-      "Buddies assigned and briefed",
-      "Nesting coach and dates confirmed with Operations"
-    ]},
-    { id: "golive", title: "Before shadowing and nesting", owner: "L&D", items: [
-      "Go-live list sent 3 working days before shadowing (only agents continuing)",
-      "Live access delivered and tested (email, extension, live CRM, client systems)",
-      "Nesting notification (T18) sent to WFM/RTM",
-      "Agents marked as Nesting in reports",
-      "Mentor and shift confirmed for each agent"
-    ]},
-    { id: "alone", title: "Before an agent goes live alone", owner: "Quality", items: [
-      "Exam and role play passed",
-      "Nesting exit criteria met (Account Pack A8)",
-      "Certification interactions picked at random from eligible traffic",
-      "No critical error; each interaction at or above pass mark",
-      "Certificate signed by Quality and the Account Manager",
-      "Agent switched to Production in reports"
-    ]},
-    { id: "exit", title: "Last working day", owner: "HR", items: [
-      "Exit interview done and reason coded",
-      "All system access revoked and logged",
-      "Equipment, badge and client data returned",
-      "Open customer follow-ups handed over",
-      "Final settlement and rehire flag recorded"
-    ]}
+    {
+      id: "batch",
+      title: "Before a batch starts training",
+      owner: "L&D",
+      items: ["Account Pack A1 to A3 approved and current", "Signed handover sheet received from HR", "All training logins tested for every agent", "Training room, headsets and recorded calls ready", "Buddies assigned and briefed", "Nesting coach and dates confirmed with Operations"]
+    },
+    {
+      id: "golive",
+      title: "Before shadowing and nesting",
+      owner: "L&D",
+      items: ["Go-live list sent 3 working days before shadowing (only agents continuing)", "Live access delivered and tested (email, extension, live CRM, client systems)", "Nesting notification (T18) sent to WFM/RTM", "Agents marked as Nesting in reports", "Mentor and shift confirmed for each agent"]
+    },
+    {
+      id: "alone",
+      title: "Before an agent goes live alone",
+      owner: "Quality",
+      items: ["Exam and role play passed", "Nesting exit criteria met (Account Pack A8)", "Certification interactions picked at random from eligible traffic", "No critical error; each interaction at or above pass mark", "Certificate signed by Quality and the Account Manager", "Agent switched to Production in reports"]
+    },
+    {
+      id: "exit",
+      title: "Last working day",
+      owner: "HR",
+      items: ["Exit interview done and reason coded", "All system access revoked and logged", "Equipment, badge and client data returned", "Open customer follow-ups handed over", "Final settlement and rehire flag recorded"]
+    }
   ],
-
   glossary: [
     ["Account", "A client program Tech Source runs (one client, one or more lines of business)."],
     ["Account Pack", "The account's own inputs to this SOP: hiring profile, curriculum, scorecard, KB, systems, targets, client approvals."],
@@ -358,9 +403,9 @@ window.LC = {
     ["PIP", "Performance Improvement Plan: written goals, support and timeline agreed with the agent."],
     ["WFM / RTM", "Workforce and real-time management: schedules, real-time adherence, agent status in reports, and on some accounts telephony users."],
     ["Speed to proficiency", "Days from start of training until the agent first meets full production targets."],
-    ["Least privilege", "Each person holds only the access their current stage needs."]
+    ["Least privilege", "Each person holds only the access their current stage needs."],
+    ["Seat decision", "WFM's decision, each time a seat opens (resignation, termination, promotion), to hire again through a backfill request or close the seat."]
   ],
-
   sources: [
     ["COPC CX Standard Release 8.0", "https://www.copc.com/copc-standards/"],
     ["COPC: recruiting, hiring and training best practices", "https://www.copc.com/part-2-call-center-best-practices-for-recruiting-hiring-and-training/"],
