@@ -230,7 +230,7 @@ window.LC = {
     },
     {
       n: 8,
-      name: "Performance management",
+      name: "Performance Management",
       short: "Performance",
       owner: "OPS",
       gate: "Monthly review",

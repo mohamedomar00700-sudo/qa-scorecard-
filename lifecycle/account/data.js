@@ -22,7 +22,7 @@ window.AL = {
     COM: { name: "Commercial", color: "#c2410c" },
     LEG: { name: "Legal", color: "#57534e" },
     FIN: { name: "Finance / Accounting", short: "Finance", color: "#15803d" },
-    PM: { name: "Project / Program Manager", short: "PM", color: "#0369a1" },
+    PM: { name: "Program Manager (PM)", short: "PM", color: "#0369a1" },
     OPS: { name: "Operations (Chief CX, Account Manager, TLs)", short: "Operations", color: "#047857" },
     WFM: { name: "WFM / RTM", short: "WFM", color: "#0e7490" },
     HR: { name: "HR", color: "#b45309" },
@@ -195,7 +195,7 @@ window.AL = {
       purpose: "Pass the full deal, not just the contract, to the team that will deliver it.",
       entry: "G3 signed. Within 3 working days of signature.",
       steps: [
-        ["EX", "Assign PM and Account Manager", "Name the Project Manager for the launch and the Account Manager who will own the account afterwards."],
+        ["EX", "Assign PM and Account Manager", "Name the Program Manager (PM) for the launch and the Account Manager who will own the account afterwards."],
         ["COM", "Deal Handover Pack", "Prepare the Deal Handover Pack (D10): contract summary, requirements, solution design, capacity and cost model, promises made, client contacts and decision makers, open risks and assumptions."],
         ["PM", "Internal kickoff", "Run the internal kickoff with BD, Commercial, Operations, HR, L&D, Quality, IT, WFM, MIS, Finance, Facility, the Process team and Product Knowledge. Walk through the Deal Handover Pack line by line."],
         ["OPS", "Challenge and accept", "Operations challenges anything unclear or undeliverable now, before the client kick-off."],
@@ -489,7 +489,7 @@ window.AL = {
   ],
   assumptions: [
     ["Q1", "Commercial", "Is Commercial a separate team, or part of BD or Finance? The SOP treats it as a role (pricing, deal review, contract terms) that can sit in either."],
-    ["Q2", "Project Manager", "Is there a PM role today? If not, who runs launches: someone from CX, BD, or a named PM per launch? The SOP needs one named PM per launch."],
+    ["Q2", "Program Manager", "Is there a Program Manager role today? If not, who runs launches: someone from CX, BD, or a named Program Manager per launch? The SOP needs one named Program Manager per launch."],
     ["Q3", "Process owner", "Who owns this SOP: the Chief CX & Excellence Officer (proposed), the Deputy CEO, or a PMO?"],
     ["Q4", "Approvals", "Who approves bid / no-bid, price and margin, and who signs contracts? Is there a minimum margin or approval limits?"],
     ["Q5", "Legal", "Does the legal representative review every contract, or only non-standard ones? Is there a standard contract template?"],
@@ -507,6 +507,8 @@ window.AL = {
     ["Q17", "Product Knowledge", "Is Product Knowledge Management a separate team, or part of L&D?"]
   ],
   glossary: [
+    ["Program Manager (PM)", "The Program Management role that leads the launch from the internal kickoff to the handover to Operations (G6), and steps back in for any change or shrinkage. In this SOP, PM always means Program Manager."],
+    ["Performance Management", "The agent step after production: scorecards, coaching and PIPs, owned by Operations with Quality and MIS. Always written in full, never as PM."],
     ["Account", "A client program Tech Source runs (one client, one or more lines of business)."],
     ["Gate (G1 to G7)", "A written decision point. The stage owner closes it with evidence; the next stage cannot start before it."],
     ["Bid / no-bid", "The decision whether a lead is worth pursuing, based on fit, capacity, risk and value."],
