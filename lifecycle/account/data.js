@@ -495,7 +495,7 @@ window.AL = {
     ["Q5", "Legal", "Does the legal representative review every contract, or only non-standard ones? Is there a standard contract template?"],
     ["Q6", "Pricing model", "Which pricing models does Tech Source use (per FTE, per hour, per transaction, outcome-based)? Are training and ramp-up charged to the client?"],
     ["Q7", "Recruiting before signature", "Is hiring ever started before the contract is signed? Under what written approval?"],
-    ["Q8", "Governance of operations", "The PM now leads the live account until the KPIs are met, expected at about 3 months. Is 2 weeks in a row of met KPIs the right exit rule?"],
+    ["Q8", "Governance of operations", "The PM leads the live account until the KPIs are met, expected at about 3 months. Is 2 weeks in a row of met KPIs the right exit rule?"],
     ["Q9", "Account Manager", "Is the Account Manager a separate role from the operations or team lead role on each account?"],
     ["Q10", "Systems", "Is there a CRM or tracker for the sales pipeline, and a shared place to store contracts and handover packs?"],
     ["Q11", "Governance", "Do clients get MBRs and QBRs today? Who presents them?"],
@@ -505,7 +505,7 @@ window.AL = {
     ["Q15", "Contract after go-live", "Is the contract signed after go-live the agents' employment contract, or the client contract? Moving the client contract would change G3."],
     ["Q16", "WRF", "What does the WRF step after certification stand for, and who owns it?"],
     ["Q17", "Quarterly survey", "Is the quarterly survey a client survey (CSAT, NPS, CES) or an employee survey?"],
-    ["Q18", "Headcount request", "Does WFM raise the headcount request for every seat, as in this version, or Operations as in version 1.0?"],
+    ["Q18", "Headcount request", "Does WFM raise the headcount request for every seat, or Operations?"],
     ["Q19", "Product Knowledge", "Is Product Knowledge Management a separate team, or part of L&D?"]
   ],
   glossary: [
