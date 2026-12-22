@@ -92,7 +92,7 @@ window.LC = {
       name: "Selection and offer",
       short: "Selection",
       owner: "HR",
-      gate: "Offers accepted",
+      gate: "Offers signed",
       purpose: "Hire only candidates who meet every minimum skill in the account's hiring profile. HR runs the process; Operations (the hiring manager) decides fit; L&D scores the assessments; the client joins only where the contract gives it that right.",
       entry: "Candidates booked for assessment.",
       steps: [
@@ -102,10 +102,10 @@ window.LC = {
         ["OPS", "Final interview with HR: attitude, availability, shift fit, motivation. Operations gives the final hire or no-hire on fit."],
         ["CL", "Client interview or approval, only where the contract requires it (Account Pack A9): after the Operations interview, so the client sees only candidates Tech Source already accepts."],
         ["HR", "Decision with Operations: hire only if every minimum skill is met and Operations accepts the candidate; HR confirms and records it. A failed knock-out is overridden only with written approval from the Chief CX & Excellence Officer."],
-        ["HR", "Job offer and pre-employment: offer letter, documents, background or medical checks the account requires. The employment contract is signed after go-live (to be confirmed)."]
+        ["HR", "Offer and pre-employment: offer letter, documents, background or medical checks the account requires. The employment contract is signed after go-live (Stage 7)."]
       ],
       records: "Scored assessment sheet per candidate (T04), interview notes, offer acceptance. Unsuccessful candidates stay in the pool for 6 months.",
-      exit: "Accepted job offers for the batch plus a reserve list.",
+      exit: "Signed offers for the batch plus a reserve list.",
       kpis: ["Selection pass rate", "Show-up rate"],
       templates: ["T02", "T04"]
     },
@@ -116,7 +116,7 @@ window.LC = {
       owner: "HR",
       gate: "Handover signed",
       purpose: "Day 1 ready: employee file complete, training access working, batch formally handed to L&D.",
-      entry: "Accepted offers. Timing: day 1, before training starts.",
+      entry: "Signed offers. Timing: day 1, before training starts.",
       steps: [
         ["HR", "Complete the employee file and payroll set-up; agent signs code of conduct, confidentiality and data-protection undertakings."],
         ["HR", "Access wave 1 (training access): send IT the access request as soon as offers are accepted, listing each new hire and the training systems from Account Pack A6 (KB, CRM sandbox, training materials; company email only if the account uses it during training). No live customer systems in wave 1."],
@@ -212,6 +212,7 @@ window.LC = {
       purpose: "Keep quality at standard through monitoring, fast coaching and calibration.",
       entry: "Certified.",
       steps: [
+        ["HR", "Sign the employment contract with each agent after go-live, when the agent starts live work."],
         ["QA", "Monitoring (COPC minimums): every agent at least monthly; new agents weekly in their first month; each interaction type at least quarterly; one side-by-side and one remote session per agent per quarter."],
         ["QA", "Pick samples at random from the account's contact log, never by the agent."],
         ["OPS", "Every failed evaluation gets 1-to-1 coaching within 48 hours (default; the account can set its own), then a follow-up evaluation of the agent's next eligible interaction."],
@@ -328,7 +329,7 @@ window.LC = {
     ["Exit closure", "HR", "IT", "Notice of last working day", "Last working day (same hour if terminated)"]
   ],
   kpis: [
-    ["Time to fill", "Days from approved request to accepted offers", "HR", "21 days or less", "Per batch"],
+    ["Time to fill", "Days from approved request to signed offers", "HR", "21 days or less", "Per batch"],
     ["Recruitment on-time", "Batches started on the requested date / all batches", "HR", "95% or more", "Quarterly"],
     ["Selection pass rate", "Candidates hired / candidates assessed", "HR", "Tracked, no target", "Per batch"],
     ["Show-up rate", "Agents present on day 1 / offers accepted", "HR", "90% or more", "Per batch"],

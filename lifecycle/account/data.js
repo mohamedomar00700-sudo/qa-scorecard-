@@ -270,7 +270,7 @@ window.AL = {
       entry: "G5 go decision.",
       steps: [
         ["OPS", "Controlled go-live", "Go live in a controlled way where possible (part of the volume, some hours or channels first, then full)."],
-        ["HR", "Employment contracts (to confirm)", "Agents get a job offer at selection and sign their employment contract after go-live. To be confirmed."],
+        ["HR", "Employment contracts", "HR signs the employment contract with each agent after go-live. The job offer was made at selection."],
         ["PM", "Governance of operations", "Governance of operations (D15): the PM leads the live account with daily stand-ups with the client, an issue log with owners, extra floor support and faster escalation until the KPIs are met. Expected about 3 months; it ends on exit criteria, not on the calendar."],
         ["QA", "Intensive monitoring", "Intensive monitoring: new agents weekly at minimum (as in the Agent Lifecycle SOP), daily feedback on top errors."],
         ["LD", "Nesting support and refreshers", "Nesting support, quick refreshers on gaps, knowledge base updates the same day."],
@@ -502,11 +502,10 @@ window.AL = {
     ["Q12", "Group accounts", "For accounts from group companies, which steps (proposal, negotiation) are shortened, and which gates still apply?"],
     ["Q13", "Go / no-go on ROI", "Is the CXO's go / no-go on ROI a new gate after discovery, or does it replace G1 bid / no-bid?"],
     ["Q14", "External kickoff", "Does Commercial or the PM lead the external kickoff with the client?"],
-    ["Q15", "Contract after go-live", "Is the contract signed after go-live the agents' employment contract, or the client contract? Moving the client contract would change G3."],
-    ["Q16", "WRF", "What does the WRF step after certification stand for, and who owns it?"],
-    ["Q17", "Quarterly survey", "Is the quarterly survey a client survey (CSAT, NPS, CES) or an employee survey?"],
-    ["Q18", "Headcount request", "Does WFM raise the headcount request for every seat, or Operations?"],
-    ["Q19", "Product Knowledge", "Is Product Knowledge Management a separate team, or part of L&D?"]
+    ["Q15", "WRF", "What does the WRF step after certification stand for, and who owns it?"],
+    ["Q16", "Quarterly survey", "Is the quarterly survey a client survey (CSAT, NPS, CES) or an employee survey?"],
+    ["Q17", "Headcount request", "Does WFM raise the headcount request for every seat, or Operations?"],
+    ["Q18", "Product Knowledge", "Is Product Knowledge Management a separate team, or part of L&D?"]
   ],
   glossary: [
     ["Account", "A client program Tech Source runs (one client, one or more lines of business)."],
