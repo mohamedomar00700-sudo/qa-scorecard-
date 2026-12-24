@@ -4,11 +4,11 @@ window.LC = {
   meta: {
     title: "Agent Lifecycle SOP",
     code: "TS-LD-SOP-001",
-    version: "1.3 (draft for review)",
+    version: "1.4 (draft for review)",
     author: "Mohamed Omar",
     authorRole: "Learning & Development Head",
     requestedBy: "Chief CX & Excellence Officer",
-    updated: "22 Dec 2026",
+    updated: "24 Dec 2026",
     scope: "All Tech Source contact-center and BPO accounts (inbound, outbound, chat, WhatsApp, back office)"
   },
   roles: {
@@ -51,8 +51,8 @@ window.LC = {
       name: "Account readiness",
       short: "Account Pack",
       owner: "LD",
-      gate: "Pack signed off",
-      purpose: "No hiring starts until the account's Account Pack is signed off. This is the only place where account-specific content enters the lifecycle; every later stage reads from it.",
+      gate: "A1, A2 signed; full pack before training",
+      purpose: "Sourcing starts once the hiring profile (A1) and selection toolkit (A2) are signed; the rest of the Account Pack is built in parallel with hiring and signed before the first training day. This is the only place where account-specific content enters the lifecycle; every later stage reads from it.",
       entry: "A new account is signed, an existing account adds a line of business, or the client changes its process.",
       steps: [
         ["LD", "Open the Account Pack checklist (T01) and assign an owner and due date to each item A1 to A9."],
@@ -60,10 +60,10 @@ window.LC = {
         ["QA", "Prepare the scorecard, critical errors, pass marks, monitoring frequency and calibration plan (A4)."],
         ["IT", "List every system and the access request template for the account (A6), including who owns each user type (IT or WFM/RTM)."],
         ["OPS", "Set production KPIs and the lighter nesting ramp targets (A7)."],
-        ["OPS", "Account Manager confirms client obligations and approvals (A9) and signs off the pack."]
+        ["OPS", "Account Manager confirms client obligations and approvals (A9) and signs off the pack before the first training day."]
       ],
       records: "Account Pack with version numbers and owners; risk log for missing items.",
-      exit: "All nine items exist with a version and an owner. Hiring may start only if A1, A2 and A3 are complete.",
+      exit: "A1 and A2 signed before sourcing starts. All nine items exist with a version and an owner, and the pack is signed off, before the first training day.",
       notes: "The pack is reviewed every quarter and whenever the client changes a product, price, script or process. A change to what agents say or do triggers re-verification (Stage 7).",
       kpis: [],
       templates: ["T01", "T02"]
@@ -121,6 +121,7 @@ window.LC = {
         ["HR", "Complete the employee file and payroll set-up; agent signs code of conduct, confidentiality and data-protection undertakings."],
         ["HR", "Access wave 1 (training access): send IT the access request as soon as offers are accepted, listing each new hire and the training systems from Account Pack A6 (KB, CRM sandbox, training materials; company email only if the account uses it during training). No live customer systems in wave 1."],
         ["IT", "Deliver wave 1 access at least 1 working day before day 1."],
+        ["LD", "Training readiness: before day 1, confirm with Facility and IT that the training room, seats and enough working PCs for training and shadowing are ready, and that every login works."],
         ["LD", "Test every login on day 1."],
         ["HR", "Company induction: structure, policies, attendance, leave, penalties regulation, grievance channel."],
         ["HR", "Formal handover to L&D with the Handover Sheet (T06): names, IDs, contacts, assessment scores, known needs. L&D signs receipt."],
@@ -242,7 +243,8 @@ window.LC = {
         ["OPS", "Bands: Exceeds, Meets, Below. Two months Below in a row triggers a PIP (T13) agreed with HR. The PIP length follows the company's HR policy and penalties regulation (commonly 30 to 90 days); no law fixes it."],
         ["HR", "PIP outcome: pass, extend once, or HR disciplinary or exit route. Probation reviews at the end of months 1, 2 and 3 use the same evidence."],
         ["OPS", "Recognise monthly top performers; results feed the talent pool."],
-        ["OPS", "Stay interviews with tenured agents, with HR; act on what they raise."]
+        ["OPS", "Stay interviews with tenured agents at any time, not only around a PIP, with HR; act on what they raise."],
+        ["HR", "Quarterly engagement pulse (eNPS) per account; action plan with Operations, recognition and team activities."]
       ],
       records: "Monthly scorecard, signed 1-to-1 forms, PIP documents, probation decisions.",
       exit: "Monthly cycle.",
