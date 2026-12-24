@@ -5,7 +5,7 @@ window.AL = {
   meta: {
     title: "Account Lifecycle SOP: Deal to Operations",
     code: "TS-CX-SOP-002",
-    version: "1.2 (draft for review)",
+    version: "1.3 (draft for review)",
     author: "Mohamed Omar",
     authorRole: "Learning & Development Head",
     requestedBy: "Chief CX & Excellence Officer",
@@ -247,7 +247,7 @@ window.AL = {
         ["PRC", "SOPs and process maps", "Turn the agreed flows into SOPs and process maps and check them with Operations before the client signs them off."],
         ["QA", "Scorecard and calibration", "Quality: build the scorecard and critical errors, agree sampling, run a first calibration with the client (Account Pack A4)."],
         ["IT", "Systems, access, test calls", "Technology: devices, telephony numbers and routing, CRM and client tools, access in two waves, security. Training systems and access ready before the first training day; end-to-end test calls and messages before go-live (D13)."],
-        ["FAC", "Seats and site ready", "Before the first training day: training room, seats and enough working PCs for training and shadowing. Before go-live: production seats, power, network points, safety checks and the emergency plan."],
+        ["FAC", "Seats and site ready", "Before the first training day: training room, seats and enough working PCs for training and shadowing. Before go-live: live seats, power, network points, safety checks and the emergency plan."],
         ["PM", "Training readiness check", "Before the first training day, check with Facility, IT and L&D that the training room, seats, PCs for training and shadowing, systems, access and the Account Pack are ready. Gaps get an owner and a date."],
         ["WFM", "Forecast, schedules, real time", "Forecast, schedules and real-time monitoring set up and tested for the launch."],
         ["MIS", "Reports and dashboards", "Build the daily, weekly and monthly reports and dashboards the contract requires, tested with dummy data."],
@@ -283,7 +283,7 @@ window.AL = {
         ["OPS", "Accept the account (BAU)", "The Account Manager and the Client Success Manager sign the Operations Acceptance (D16). The PM closes the project with a lessons-learned session."]
       ],
       records: "Hypercare issue log, daily reports, exit review, Operations Acceptance, lessons learned.",
-      exit: "G6: KPIs met and the first invoice accepted by the client; Operations takes delivery and Commercial (with Client Success) takes the commercial relationship, expected at about 3 months. The PM is released and comes back for any change or shrinkage.",
+      exit: "G6: KPIs met and the first invoice accepted by the client; Operations takes delivery and Commercial (with Client Success) takes the commercial relationship, expected at about 3 months. The PM is released and comes back to lead any major change or closure.",
       plug: "Agent Lifecycle SOP Stage 5 (Nesting) and 6 (Certification) often finish here.",
       kpis: ["Days to stabilise", "First-month SLA attainment"],
       deliverables: ["D15", "D16"]
@@ -324,39 +324,45 @@ window.AL = {
     },
     {
       n: 11,
-      name: "Change, growth and renewal",
-      short: "Grow and renew",
+      name: "Account change and renewal",
+      short: "Change and renew",
       owner: "OPS",
-      gate: "G7 Renewal decision",
-      purpose: "Handle changes safely, grow the account and renew it on good terms.",
-      entry: "A change request from the client, a growth opportunity, or 90 days before the contract end.",
+      gate: "Change decision; G7 renewal",
+      purpose: "Handle every expansion, shrinkage or other change through one request, one decision and one named lead, so every department knows its part; renew the account on good terms.",
+      entry: "A change request from the client, a forecast change, a growth opportunity, a notice from either side, or 90 days before the contract end.",
       steps: [
-        ["CL", "Change request", "The client or Operations asks for a change: expansion or shrinkage of seats or volume, new service, channel, hours, script, price or process."],
-        ["OPS", "Change request and impact", "Log a Change Request Form (CRF, D19) for every expansion or shrinkage and assess impact on staffing, cost, training, systems and SLAs with WFM, L&D, IT, Quality and Finance."],
-        ["PM", "Lead the change or shrinkage", "The PM steps back in to lead any change request or shrinkage: plan, owners, dates and the handback to Operations."],
-        ["COM", "Price the change", "Price the change; contract amendment where scope or price changes. Small changes inside scope follow the account's own change process."],
+        ["CL", "Trigger", "The client, Operations, WFM's forecast or BD raises a change: more or fewer seats or volume, a new channel, language, site, service or hours, a price or process change, or a notice to end."],
+        ["OPS", "Log the CRF", "The Account Manager logs a Change Request Form (CRF, D19) for every expansion, shrinkage or other change, and owns it until it is closed."],
+        ["OPS", "Impact assessment in 3 days", "Every affected department gives its impact within 3 working days on one form (D27): WFM (headcount, seats, schedule), Finance (price, margin), HR (hiring or surplus), L&D (training), IT (access, licences, telephony), Facility (seats, PCs), Quality (sample, certification), Commercial and Legal (contract terms, notice)."],
+        ["CXO", "Change board decision", "The change board, chaired by the CXO with Operations, Finance, WFM, HR and Commercial, approves or rejects the change within 5 working days of the request and names the lead: the PM for a major change, the Account Manager for a minor one."],
+        ["COM", "Price and amend", "Commercial prices the change and Legal prepares the contract amendment where scope, price or volume commitments change; the client signs before work starts. Changes inside the contract follow the account's own change process."],
+        ["PM", "Lead a major change", "A major change (new channel, language, site or line of business; headcount up or down by 20% or more; any closure) is run by the PM as a small project with a plan, owners, dates and a handback to Operations. A minor change is run by the Account Manager."],
+        ["OPS", "Run the path", "Follow the expand, shrink or close path in the Account change playbook, with each department's part from the who-does-what table and the path checklist."],
         ["LD", "Knowledge update and training", "Train and update the knowledge base before the change goes live (minor changes: read receipt; changes to what agents say or do: quiz and Quality focus)."],
+        ["OPS", "Close the CRF", "Close the CRF when the change is live: KPIs, reports, billing, schedule and Account Pack updated, and the client has confirmed."],
         ["BD", "Growth opportunities", "Use QBRs to propose growth: new lines of business, channels, languages or services, including L&D services."],
         ["COM", "Renewal review", "Renewal review 90 days before the end (D20): performance, margin, client satisfaction, risks; recommend renew, renegotiate or exit."],
         ["EX", "Renewal decision", "Approve the renewal position; Legal prepares the renewal or the exit notice."]
       ],
-      records: "Change requests and approvals, amendments, renewal review and decision.",
-      exit: "G7: renewed (back to Stage 10), renegotiated, or exit decided (Stage 12).",
-      plug: "Extra headcount opens Agent Lifecycle SOP Stage 1; process changes go through Stage 7 knowledge updates.",
-      kpis: ["Change request turnaround", "Renewal rate"],
-      deliverables: ["D19", "D20"]
+      records: "CRFs, impact assessments, change board decisions, amendments, renewal review and decision.",
+      exit: "Change: CRF closed and back to Stage 10. G7: renewed (back to Stage 10), renegotiated, or exit decided (Stage 12).",
+      plug: "Expansion opens Agent Lifecycle SOP Stages 1 to 6 for the new batch; shrinkage and closure use Stage 10 (redeployment first); process changes go through Stage 7 knowledge updates.",
+      kpis: ["Change request turnaround", "Expansion on time", "Redeployment rate", "Renewal rate"],
+      deliverables: ["D19", "D27", "D20"]
     },
     {
       n: 12,
       name: "Exit and transition-out",
       short: "Exit",
-      owner: "OPS",
+      owner: "PM",
       gate: "Account closed",
       purpose: "Close or transfer an account cleanly: client served to the last day, people treated fairly, data returned, money collected, lessons kept.",
       entry: "Notice given by either side, contract end without renewal, or a client pause or termination.",
       steps: [
         ["LEG", "Confirm exit terms", "Confirm notice period, exit obligations, data return or deletion, and any final payments from the contract."],
-        ["OPS", "Exit plan", "Exit plan (D21) agreed with the client: last day, volume ramp-down, knowledge transfer if another provider or the client takes over, communication to agents."],
+        ["PM", "Exit plan", "The PM leads the exit as a small project. Exit plan (D21) agreed with the client: last day, volume ramp-down, knowledge transfer if another provider or the client takes over, communication to agents and to the client's customers."],
+        ["OPS", "Serve to the last day", "Operations keeps service levels and quality to the last day; WFM plans the ramp-down; Quality keeps monitoring."],
+        ["HR", "Keep the team to the last day", "Retention plan so agents stay until the last day (for example a completion bonus where the business case supports it), and early redeployment offers."],
         ["HR", "People plan and redeployment", "People plan: offer seats on other accounts first through WFM's seat decision, then contract end per contract and labour law (Agent Lifecycle SOP Stage 10)."],
         ["IT", "Close access, return data", "Close all access, return equipment, return or delete client data with a written confirmation."],
         ["FAC", "Free seats and equipment", "Free the seats, collect equipment and close facility services for the account."],
@@ -365,12 +371,40 @@ window.AL = {
         ["PM", "Closure report", "Account Closure Report (D22): results, what went well, what to change in sales, pricing, launch and delivery. Shared with the Executive and BD."]
       ],
       records: "Exit plan, data return or deletion confirmation, final invoice, closure report.",
-      exit: "Account closed: client data returned or deleted, final invoice paid, people redeployed or released, closure report shared.",
-      plug: "Agent Lifecycle SOP Stage 10 (exit and redeployment) for every agent on the account.",
+      exit: "Client data returned or deleted, final invoice paid, people redeployed or released, closure report shared.",
+      plug: "Agent Lifecycle SOP Stage 10 (exit and redeployment) for every agent on the account; every seat goes back to WFM.",
       kpis: ["Redeployment rate"],
       deliverables: ["D21", "D22"]
     }
   ],
+  change: {
+    intro: "One request, one decision, one named lead. Every expansion, shrinkage or closure starts with a CRF owned by the Account Manager, gets an impact from every affected department within 3 working days, and a change board decision within 5. Then it follows one of three paths.",
+    lead: [
+      ["Account Manager", "Owns every CRF from request to close, and leads minor changes."],
+      ["PM", "Leads major changes as a small project: new channel, language, site or line of business, headcount up or down by 20% or more, and any closure."],
+      ["CXO (change board)", "Approves or rejects each change and names the lead. An exit decision is taken at G7 by the Executive."]
+    ],
+    paths: [
+      { id: "expand", name: "Expand", when: "More seats or volume, a new channel, language, site or hours.", steps: ["WFM plans headcount and seats per wave", "HR sources, internal candidates first", "Facility and IT ready seats, PCs and access before training", "L&D trains and Quality certifies the new batch", "WFM ramps the agents into the schedule", "Finance and MIS update billing and reports"], done: "Seats live on the agreed date; CRF closed, back to Stage 10." },
+      { id: "shrink", name: "Shrink", when: "Fewer seats or less volume.", steps: ["WFM gives the surplus by skill, shift and date, and stops backfills", "HR redeploys agents to other accounts first, with L&D cross-skilling", "Only if no seat is found: notice per labour law and contract (HR, Legal)", "IT removes access and licences; Facility frees seats", "Finance re-prices if below the contract minimum", "WFM, Quality and MIS reset the schedule, QA sample and reports"], done: "Smaller account stable; CRF closed, back to Stage 10." },
+      { id: "close", name: "Close", when: "The contract ends or either side gives notice.", steps: ["Legal confirms exit terms", "PM agrees the exit plan with the client", "HR keeps the team to the last day and offers redeployment", "PM and L&D transfer knowledge to the client or new provider", "IT closes access and returns or deletes data", "Finance sends the final invoice; Facility frees seats"], done: "Account closed (Stage 12); closure report shared." }
+    ],
+    matrix: [
+      ["OPS", "Owns the CRF; leads minor changes; Team Leaders for new teams", "Owns the CRF; picks who moves with HR on fair, written criteria", "Serves the client to the last day"],
+      ["PM", "Leads a major expansion as a small launch", "Leads a major shrinkage", "Leads the exit plan, knowledge transfer and closure report"],
+      ["CXO", "Change board: approves the change and the lead", "Change board: approves the surplus plan", "Change board: approves the exit plan after G7"],
+      ["WFM", "Headcount and seat plan per wave; ramp into the schedule", "Surplus list by skill and shift; stops backfills", "Volume ramp-down plan to the last day"],
+      ["HR", "Sourcing, internal candidates first; offers", "Redeploys first; notice per labour law only if no seat", "Retention to the last day; redeploys or releases"],
+      ["LD", "Training batch and knowledge update", "Cross-skills redeployed agents for their new account", "Knowledge transfer; archives the Account Pack"],
+      ["QA", "Certifies the new batch; adjusts the sample", "Adjusts the QA sample and calibration", "Keeps monitoring to the last day"],
+      ["FAC", "Training room, seats and PCs", "Frees seats back to the pool", "Frees seats; collects equipment"],
+      ["IT", "Access, licences, telephony capacity", "Removes access; reclaims licences", "Closes access; returns or deletes client data"],
+      ["FIN", "New rate card and billing; margin check", "Re-prices if below the contract minimum; billing", "Final invoice, credits and collection"],
+      ["COM", "Prices the change; Legal amends the contract", "Checks minimum volume and notice terms; amendment", "Legal confirms exit terms and the notice"],
+      ["CS", "Agrees dates and sign-off with the client", "Client communication; protects the relationship", "Client communication; lessons and win-back"],
+      ["MIS", "Reports for the new scope", "Reports and forecast updated", "Final reports and data archive"]
+    ]
+  },
   raciCols: ["EX", "BD", "COM", "LEG", "FIN", "PM", "OPS", "WFM", "HR", "LD", "QA", "IT", "CL", "CXO", "CS", "MIS", "PK", "PRC", "AUD", "FAC"],
   raci: [
     ["C", "A/R", "I", "I", "I", "-", "I", "-", "-", "-", "-", "-", "C", "I", "-", "-", "-", "-", "-", "-"],
@@ -383,8 +417,8 @@ window.AL = {
     ["I", "I", "-", "-", "R", "A/R", "R", "R", "R", "R", "R", "R", "R", "I", "I", "R", "R", "R", "C", "R"],
     ["I", "I", "-", "-", "-", "A/R", "R", "R", "C", "R", "R", "R", "C", "I", "C", "R", "R", "C", "I", "C"],
     ["I", "I", "C", "-", "R", "-", "A/R", "R", "R", "R", "R", "C", "C", "C", "R", "R", "R", "R", "R", "R"],
-    ["A", "R", "R", "C", "C", "R", "R", "C", "C", "C", "C", "C", "R", "C", "R", "C", "R", "C", "-", "C"],
-    ["I", "I", "C", "R", "R", "R", "A/R", "C", "R", "R", "I", "R", "C", "I", "C", "C", "R", "I", "C", "R"]
+    ["A", "R", "R", "C", "R", "R", "R", "R", "R", "R", "C", "C", "R", "A*", "R", "C", "R", "C", "-", "C"],
+    ["I", "I", "C", "R", "R", "A/R", "R", "R", "R", "R", "R", "R", "C", "I", "C", "C", "R", "I", "C", "R"]
   ],
   handoffs: [
     ["H1", 1, "BD", "COM", "Qualified opportunity", "Qualification scorecard and NDA on file", "G1"],
@@ -398,9 +432,11 @@ window.AL = {
     ["H9", 9, "PM", "Operations (delivery); Commercial and Client Success (relationship)", "Stable account in business as usual", "KPIs met, first invoice accepted; Operations Acceptance signed", "G6"],
     ["H10", 10, "Operations", "Finance", "Monthly billing data", "Volumes, hours or FTE and SLA results agreed with the client", "Monthly"],
     ["H11", 11, "Operations", "Commercial", "Renewal or change pack", "Performance, margin and client satisfaction summary", "G7"],
-    ["H12", 12, "Operations", "HR, IT, Finance", "Exit plan actions", "Exit plan signed; dates fixed", "Account closed"],
+    ["H12", 12, "PM", "Operations, HR, IT, Finance, Facility", "Exit plan actions", "Exit plan signed; dates fixed", "Account closed"],
     ["H13", 2, "Finance (FP&A)", "CXO", "ROI case for the go / no-go", "ROI case with margin and payback; CXO decision recorded", "Go / no-go"],
-    ["H14", 10, "WFM", "HR", "Backfill request for an open seat", "WFM approved the seat after a resignation, termination or promotion", "Seat decision"]
+    ["H14", 10, "WFM", "HR", "Backfill request for an open seat", "WFM approved the seat after a resignation, termination or promotion", "Seat decision"],
+    ["H15", 11, "Operations (Account Manager)", "Change board (CXO)", "CRF with the impact assessment", "Every affected department gave its impact within 3 working days", "Change decision"],
+    ["H16", 11, "WFM", "HR", "Headcount change: new seats or a surplus list", "Approved CRF with numbers by skill, shift and date", "Change plan"]
   ],
   deliverables: [
     ["D01", "Lead qualification scorecard and bid / no-bid record", 1, "BD"],
@@ -423,12 +459,13 @@ window.AL = {
     ["D18", "Account health score", 10, "Operations"],
     ["D19", "Change Request Form (CRF)", 11, "Operations"],
     ["D20", "Renewal review", 11, "Commercial"],
-    ["D21", "Exit and transition-out plan", 12, "Operations"],
+    ["D21", "Exit and transition-out plan", 12, "PM"],
     ["D22", "Account closure and lessons-learned report", 12, "PM"],
     ["D23", "ROI case and go / no-go record", 2, "Finance (FP&A) and CXO"],
     ["D24", "Capacity and headcount plan per hiring wave", 7, "WFM"],
     ["D25", "Quarterly client relationship survey and action plan", 10, "Client Success"],
-    ["D26", "Audit report and corrective actions", 10, "Internal Audit"]
+    ["D26", "Audit report and corrective actions", 10, "Internal Audit"],
+    ["D27", "Change impact assessment and change plan (expand, shrink or close)", 11, "Operations"]
   ],
   kpis: [
     ["Lead-to-qualified rate", "Qualified opportunities / leads logged", "BD", "Tracked, no target", "Quarterly"],
@@ -448,17 +485,19 @@ window.AL = {
     ["Employee engagement (eNPS)", "Agents who would recommend working here minus those who would not, quarterly pulse", "HR", "Tracked, set after the first two pulses", "Quarterly"],
     ["Account gross margin", "Actual margin vs approved margin", "Finance", "At or above approved", "Monthly"],
     ["Invoice on time and DSO", "Invoices sent on schedule; days to collect", "Finance", "100%; per payment terms", "Monthly"],
-    ["Change request turnaround", "Working days from request to decision", "Operations", "5 days or less", "Monthly"],
+    ["Change request turnaround", "Working days from CRF to change board decision", "Operations", "5 days or less", "Monthly"],
+    ["Expansion on time", "New seats live on the date agreed with the client / new seats", "PM or Account Manager", "90% or more", "Per change"],
     ["Renewal rate", "Contracts renewed / contracts due", "Commercial", "Tracked", "Yearly"],
-    ["Redeployment rate", "Agents moved to other accounts / agents on closed accounts", "HR", "Tracked", "Per closure"],
-    ["Backfill time", "Days from a seat opening to a new agent in production", "WFM + HR", "Tracked", "Monthly"]
+    ["Redeployment rate", "Surplus agents moved to other accounts / surplus agents from shrinkage or closure", "HR", "Tracked, aim for most", "Per change"],
+    ["Backfill time", "Days from a seat opening to a new agent in live operations", "WFM + HR", "Tracked", "Monthly"]
   ],
   timeline: [
     ["Win the deal (Stages 1 to 5)", "2 to 8 weeks", "Depends on the client; tenders take longer."],
     ["Handover and plan (Stages 6 to 7)", "1 week", "Handover within 3 working days of signature; kick-off in the same week."],
     ["Build and readiness (Stage 8)", "4 to 8 weeks", "Driven by hiring and training length in the Account Pack; can run faster with bench staff."],
     ["Governance of operations (Stage 9)", "About 3 months", "The PM leads until the KPIs are met, then hands over to Operations; ends on exit criteria."],
-    ["Run (Stage 10)", "Contract term", "Renewal review starts 90 days before the end."]
+    ["Run (Stage 10)", "Contract term", "Renewal review starts 90 days before the end."],
+    ["Change (Stage 11)", "Decision in 5 working days", "Expansion lead time is sourcing plus the training length (often 4 to 6 weeks); shrinkage follows the notice in the contract (proposed 30 days)."]
   ],
   checklists: [
     {
@@ -492,10 +531,28 @@ window.AL = {
       items: ["KPIs and SLAs met for the agreed period (default 2 weeks in a row), expected at about 3 months", "First invoice issued and accepted by the client", "No open critical issues; others have owners", "Reports accepted by the client", "All agents certified; backfill plan in place", "SOPs and knowledge base current", "Governance calendar agreed (MBR, QBR)", "Lessons-learned session held", "Operations Acceptance signed"]
     },
     {
+      id: "crf",
+      title: "Change decision: before a change is approved",
+      owner: "Operations (Account Manager)",
+      items: ["CRF logged with the trigger and the client's request", "Impact from WFM, Finance, HR, L&D, IT, Facility, Quality, Commercial and Legal within 3 working days", "Cost, margin and contract terms checked (minimum volumes, notice)", "Major or minor decided; lead named (PM or Account Manager)", "Change board decision recorded within 5 working days", "Client sign-off or contract amendment before work starts"]
+    },
+    {
+      id: "exp",
+      title: "Expansion: before new seats go live",
+      owner: "PM or Account Manager",
+      items: ["Headcount and seat plan per wave from WFM", "Sourcing started, internal candidates first (Agent SOP Stages 1 to 3)", "Training room, seats, PCs, access and licences ready before training (Facility, IT)", "New batch trained and certified (Agent SOP Stages 4 to 6)", "Team Leaders and Quality capacity in place for the new seats", "Schedule, reports, rate card and billing updated", "Client confirmed the go-live date"]
+    },
+    {
+      id: "shr",
+      title: "Shrinkage: before seats are removed",
+      owner: "Operations (Account Manager) with HR",
+      items: ["Surplus by skill, shift and date from WFM", "Backfills stopped; natural attrition used first", "Written, fair criteria for who moves, reviewed by HR and Legal", "Redeployment to other accounts offered first, with cross-skilling by L&D", "Notice per labour law and contract only where no seat is found", "Access and licences removed, seats freed (IT, Facility)", "Billing re-priced if below the contract minimum (Finance); schedule, QA sample and reports updated", "Agents and client told in a planned order"]
+    },
+    {
       id: "exit",
       title: "Account closure",
-      owner: "Operations",
-      items: ["Exit plan agreed with the client", "Agents offered other accounts first; HR process followed", "All access closed and equipment returned", "Client data returned or deleted, confirmed in writing", "Final invoice sent and collected", "Account Pack and materials archived", "Closure report shared with Executive and BD"]
+      owner: "PM",
+      items: ["Exit terms confirmed by Legal", "Exit plan agreed with the client", "Retention plan to the last day; agents offered other accounts first; HR process followed", "Knowledge transferred to the client or the new provider", "All access closed and equipment returned", "Client data returned or deleted, confirmed in writing", "Final invoice sent and collected", "Account Pack and materials archived", "Closure report shared with Executive and BD"]
     }
   ],
   assumptions: [
@@ -508,14 +565,19 @@ window.AL = {
     ["Q7", "Systems", "Is there a CRM or tracker for the sales pipeline, and a shared place to store contracts and handover packs?", "Proposed: one CRM or pipeline tracker owned by BD, and one access-controlled shared folder for contracts and handover packs, owned by BD with Legal."],
     ["Q8", "Group accounts", "For accounts from group companies, which steps (proposal, negotiation) are shortened, and which gates still apply?", "Skip the competitive proposal and negotiation; keep discovery, the ROI go / no-go, a signed SOW with SLAs, and every launch gate from G4 to G7."],
     ["Q9", "Go / no-go on ROI", "Is the CXO's go / no-go on ROI a new gate after discovery, or does it replace G1 bid / no-bid?", "Keep both: G1 bid / no-bid is the early fit check; the go / no-go on ROI is a second gate after discovery, before any solution or price."],
-    ["Q10", "Headcount request", "Does WFM raise the headcount request for every seat, or Operations?", "WFM raises it for every seat from the capacity plan; Operations confirms and HR hires against it."]
+    ["Q10", "Headcount request", "Does WFM raise the headcount request for every seat, or Operations?", "WFM raises it for every seat from the capacity plan; Operations confirms and HR hires against it."],
+    ["Q11", "Major or minor change", "What makes a change major, so the PM leads it?", "Proposed: a new channel, language, site or line of business, headcount up or down by 20% or more, or any closure. Everything else is minor and led by the Account Manager."],
+    ["Q12", "Notice for volume changes", "What notice do contracts give for shrinkage and expansion?", "Proposed: write it into every SOW: at least 30 days' notice for shrinkage, expansion lead time of sourcing plus training (often 4 to 6 weeks), and a minimum volume below which the price is reviewed."]
   ],
   glossary: [
     ["Client vs end user", "The client is the company that buys the service; end users are the client's customers who contact us. The client relationship survey measures the client; CSAT, NPS and CES measure end users."],
-    ["CRF", "Change Request Form: the record for every expansion, shrinkage or other change to an account, with its impact on staff, cost, training, systems and SLAs."],
+    ["CRF", "Change Request Form: the record for every expansion, shrinkage or other change to an account, with its impact on staff, cost, training, systems and SLAs. The Account Manager owns it."],
+    ["Change board", "The CXO with Operations, Finance, WFM, HR and Commercial. Approves or rejects each CRF and names its lead."],
+    ["Major vs minor change", "Major: new channel, language, site or line of business, headcount up or down by 20% or more, or any closure; led by the PM. Minor: anything else; led by the Account Manager."],
+    ["Redeployment", "Moving an agent from a shrinking or closing account to another account, with cross-skilling, before any contract ends."],
     ["Employee engagement (eNPS)", "How committed agents are to their work and the company, measured by a quarterly pulse; low scores predict attrition."],
-    ["Program Manager (PM)", "The Program Management role that leads the launch from the internal kickoff to the handover to Operations (G6), and steps back in for any change or shrinkage. In this SOP, PM always means Program Manager."],
-    ["Performance Management", "The agent step after production: scorecards, coaching and PIPs, owned by Operations with Quality and MIS. Always written in full, never as PM."],
+    ["Program Manager (PM)", "The Program Management role that leads the launch from the internal kickoff to the handover to Operations (G6), and steps back in to lead any major change or closure. In this SOP, PM always means Program Manager."],
+    ["Performance Management", "The agent step after certification: scorecards, coaching and PIPs, owned by Operations with Quality and MIS. Always written in full, never as PM."],
     ["Account", "A client program Tech Source runs (one client, one or more lines of business)."],
     ["Gate (G1 to G7)", "A written decision point. The stage owner closes it with evidence; the next stage cannot start before it."],
     ["Bid / no-bid", "The decision whether a lead is worth pursuing, based on fit, capacity, risk and value."],
@@ -528,6 +590,7 @@ window.AL = {
     ["Go / no-go (G5)", "The readiness review that decides whether the account goes live on the planned date."],
     ["Governance of operations (hypercare)", "The period after go-live when the PM leads the account with extra support and daily reviews until the KPIs are met, then hands it to Operations (about 3 months)."],
     ["BAU", "Business as usual: the account runs under normal Operations management."],
+    ["Live operations", "Agents working the account's live queue against full targets after certification. Contact centres often call this production."],
     ["MBR / QBR", "Monthly and quarterly business reviews with the client, run by the Client Success Manager."],
     ["Account Pack", "The account's inputs to the Agent Lifecycle SOP (hiring profile, curriculum, scorecard, KB, systems, targets, client obligations)."],
     ["Seat decision", "WFM's decision, each time a seat opens (resignation, termination, promotion), to hire again through a backfill request or close the seat."],
@@ -541,6 +604,8 @@ window.AL = {
     ["BPO client onboarding transition checklist (MangoApps)", "https://www.mangoapps.com/templates/tasks/bpo-client-onboarding-transition-checklist"],
     ["Infosys: transition planning, execution and closure", "https://www.infosys.com/services/cloud-cobalt/insights/documents/transforming-experience-service.pdf"],
     ["Call center workforce management: forecast to real-time adjustment (HiveDesk)", "https://www.hivedesk.com/blog/outsourcing/what-is-call-center-workforce-management-how-to-optimize-it"],
-    ["Headcount planning in contact centers (NICE)", "https://www.nice.com/glossary/headcount-planning"]
+    ["Headcount planning in contact centers (NICE)", "https://www.nice.com/glossary/headcount-planning"],
+    ["Sample exit management checklist (Washington State DES)", "https://des.wa.gov/sites/default/files/2023-08/sample-exit-management-checklist-pro-des-080-02a.pdf"],
+    ["Switching vendors: managing transition (PMI)", "https://www.pmi.org/learning/library/switching-vendors-manage-transition-strategies-6513"]
   ]
 };

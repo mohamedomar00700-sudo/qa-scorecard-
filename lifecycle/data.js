@@ -4,7 +4,7 @@ window.LC = {
   meta: {
     title: "Agent Lifecycle SOP",
     code: "TS-LD-SOP-001",
-    version: "1.4 (draft for review)",
+    version: "1.5 (draft for review)",
     author: "Mohamed Omar",
     authorRole: "Learning & Development Head",
     requestedBy: "Chief CX & Excellence Officer",
@@ -59,7 +59,7 @@ window.LC = {
         ["LD", "Build the hiring profile (A1) with Operations: minimum skills to hire, thresholds and knock-out criteria."],
         ["QA", "Prepare the scorecard, critical errors, pass marks, monitoring frequency and calibration plan (A4)."],
         ["IT", "List every system and the access request template for the account (A6), including who owns each user type (IT or WFM/RTM)."],
-        ["OPS", "Set production KPIs and the lighter nesting ramp targets (A7)."],
+        ["OPS", "Set live KPIs and the lighter nesting ramp targets (A7)."],
         ["OPS", "Account Manager confirms client obligations and approvals (A9) and signs off the pack before the first training day."]
       ],
       records: "Account Pack with version numbers and owners; risk log for missing items.",
@@ -196,7 +196,7 @@ window.LC = {
         ["QA", "Pass: each interaction at or above the account's pass mark (default 85%) with no critical error."],
         ["QA", "Conditional pass when eligible traffic is short: one live interaction replaced by an extra role play, confirmed by 2 random live evaluations in the first 2 weeks."],
         ["QA", "Fail: back to nesting with a coaching plan; one re-certification within 5 working days. A second fail goes to probation review with HR."],
-        ["WFM", "Switch the agent from Nesting to Production in reports on the certification date."],
+        ["WFM", "Switch the agent from Nesting to Live operations in reports on the certification date."],
         ["WFM", "Handover to WFM: certified agents are added to the schedule and the real-time plan before they take live work alone."]
       ],
       records: "Certification form (T09) signed by Quality and the Account Manager, evaluation IDs. Live customer access opened in full only now.",
@@ -206,8 +206,8 @@ window.LC = {
     },
     {
       n: 7,
-      name: "Production, QA and coaching",
-      short: "Production",
+      name: "Live operations, QA and coaching",
+      short: "Live operations",
       owner: "OPS",
       gate: "Ongoing",
       purpose: "Keep quality at standard through monitoring, fast coaching and calibration.",
@@ -236,7 +236,7 @@ window.LC = {
       owner: "OPS",
       gate: "Monthly review",
       purpose: "A fair, documented monthly view of each agent, with support before sanctions.",
-      entry: "Agent in production.",
+      entry: "Agent in live operations.",
       steps: [
         ["OPS", "Monthly agent scorecard with the account's weighted KPIs (quality, productivity or conversion, AHT, adherence, attendance)."],
         ["OPS", "Monthly 1-to-1: results, one strength, one goal, support needed. Signed by both (T12)."],
@@ -258,7 +258,7 @@ window.LC = {
       owner: "LD",
       gate: "Promotion panel",
       purpose: "Grow leaders from inside with the same fair rules for everyone.",
-      entry: "Agent in production and in good standing.",
+      entry: "Agent in live operations and in good standing.",
       steps: [
         ["LD", "Career path for every account: Agent, Senior Agent or SME, Team Leader. Specialist tracks: Quality Specialist, Trainer, Workforce Analyst."],
         ["HR", "Eligibility (defaults): 6 months on the account, Meets or Exceeds in 3 of the last 4 months, no active warning or PIP, certification current."],
@@ -284,7 +284,7 @@ window.LC = {
         ["HR", "Resignation in writing; confirm notice period per contract and labour law."],
         ["OPS", "Retention conversation within 48 hours when the agent is in good standing."],
         ["HR", "Termination only through HR's disciplinary procedure with documented evidence. Operations never terminates directly."],
-        ["HR", "End of contract or account closure: check the internal pool and other accounts before release."],
+        ["HR", "Account shrinkage or closure: WFM gives the surplus list; HR offers seats on other accounts first, with L&D cross-skilling, and ends a contract only where no seat is found, per labour law (Account Lifecycle SOP Stage 11 change playbook)."],
         ["HR", "Exit interview for every leaver (by HR, not the direct Team Leader) with reason codes (T16)."],
         ["IT", "Revoke all access on the last working day; the same hour for terminations. Equipment, badge and client data returned."],
         ["OPS", "Hand open follow-ups and customer promises to the Team Leader."],
@@ -319,7 +319,7 @@ window.LC = {
     ["A4", "Scorecard and standards", "Evaluation form, critical errors, pass marks, monitoring frequency, calibration plan", "Quality", "Account Manager, client where it controls the form"],
     ["A5", "Knowledge base", "Products and services, prices, offers, scripts, FAQs, policies, escalation paths", "L&D + Operations", "Account Manager"],
     ["A6", "Systems and access list", "Every system (CRM, telephony, chat, email, KB, QA tool), who creates each user (IT or WFM/RTM), access request template, sandbox", "IT", "Account Manager"],
-    ["A7", "Targets and KPIs", "Production KPIs (AHT, conversion, QA, adherence) and the lighter nesting ramp", "Operations", "Account Manager"],
+    ["A7", "Targets and KPIs", "Live KPIs (AHT, conversion, QA, adherence) and the lighter nesting ramp", "Operations", "Account Manager"],
     ["A8", "Nesting and certification criteria", "Nesting length (maximum) and exit criteria, certification components (exam, role play, live evaluations), thresholds, retake rule", "Quality + L&D", "Chief CX & Excellence Officer"],
     ["A9", "Client obligations", "Contractual SLAs, background checks, confidentiality, data rules, client approvals", "Account Manager", "Account Manager"]
   ],
@@ -345,7 +345,7 @@ window.LC = {
     ["Monthly attrition", "Leavers in month / average headcount", "HR", "Set per account", "Monthly"],
     ["Internal promotion rate", "Leadership roles filled internally / all filled", "L&D", "60% or more", "Yearly"],
     ["Exit interview coverage", "Exit interviews done / leavers", "HR", "90% or more", "Quarterly"],
-    ["Backfill time", "Days from a seat opening to a new agent in production", "WFM + HR", "Tracked", "Monthly"]
+    ["Backfill time", "Days from a seat opening to a new agent in live operations", "WFM + HR", "Tracked", "Monthly"]
   ],
   templates: [
     ["T01", "Account Pack checklist (A1 to A9)", 0, "L&D"],
@@ -384,7 +384,7 @@ window.LC = {
       id: "alone",
       title: "Before an agent goes live alone",
       owner: "Quality",
-      items: ["Exam and role play passed", "Nesting exit criteria met (Account Pack A8)", "Certification interactions picked at random from eligible traffic", "No critical error; each interaction at or above pass mark", "Certificate signed by Quality and the Account Manager", "Agent switched to Production in reports"]
+      items: ["Exam and role play passed", "Nesting exit criteria met (Account Pack A8)", "Certification interactions picked at random from eligible traffic", "No critical error; each interaction at or above pass mark", "Certificate signed by Quality and the Account Manager", "Agent switched to Live operations in reports"]
     },
     {
       id: "exit",
@@ -400,12 +400,12 @@ window.LC = {
     ["Shadowing", "New agents sit with certified agents on live work to observe before taking calls."],
     ["Nesting", "A protected period after training where new agents take live work with extra support and lighter targets."],
     ["Certification", "The formal check that an agent meets the account's standard before working alone."],
-    ["Production", "The agent works the account's queue independently against full targets."],
+    ["Live operations", "The agent works the account's live queue independently against full targets. Contact centres often call this production."],
     ["Critical error", "A scorecard item that fails the whole evaluation (customer, business or compliance critical)."],
     ["Calibration", "Evaluators score the same interaction and compare to a reference to keep scoring consistent."],
     ["PIP", "Performance Improvement Plan: written goals, support and timeline agreed with the agent."],
     ["WFM / RTM", "Workforce and real-time management: schedules, real-time adherence, agent status in reports, and on some accounts telephony users."],
-    ["Speed to proficiency", "Days from start of training until the agent first meets full production targets."],
+    ["Speed to proficiency", "Days from start of training until the agent first meets full live targets."],
     ["Least privilege", "Each person holds only the access their current stage needs."],
     ["Seat decision", "WFM's decision, each time a seat opens (resignation, termination, promotion), to hire again through a backfill request or close the seat."]
   ],

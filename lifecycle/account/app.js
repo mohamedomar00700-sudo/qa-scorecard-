@@ -22,7 +22,7 @@
   $("#byline").textContent = `${m.code} · v${m.version} · by ${m.author}, ${m.authorRole}`;
   $("#foot").innerHTML = `<b>${esc(m.title)}</b> (${esc(m.code)}), version ${esc(m.version)}, updated ${esc(m.updated)}.<br>Prepared by <b>${esc(m.author)}, ${esc(m.authorRole)}</b>, at the request of the ${esc(m.requestedBy)}. Process owner: ${esc(m.owner)}. Companion to the <a href="${m.companionUrl}">${esc(m.companion)}</a>.`;
 
-  const TABS = [["full", "Full picture"], ["map", "Account stages"], ["lanes", "Swimlanes"], ["handoffs", "Handoffs"], ["raci", "Who owns what"], ["outputs", "Deliverables"], ["kpis", "KPIs & timeline"], ["checks", "Gate checklists"], ["confirm", "Open points"], ["glossary", "Definitions"]];
+  const TABS = [["full", "Full picture"], ["map", "Account stages"], ["lanes", "Swimlanes"], ["change", "Expand, shrink, close"], ["handoffs", "Handoffs"], ["raci", "Who owns what"], ["outputs", "Deliverables"], ["kpis", "KPIs & timeline"], ["checks", "Gate checklists"], ["confirm", "Open points"], ["glossary", "Definitions"]];
   const hashFor = (t, p) => "#" + t + (p ? "/" + encodeURIComponent(p) : "");
   function parseHash() {
     const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf("/");
@@ -111,6 +111,16 @@
   $("#gloT").innerHTML = `<thead>${row(["<th>Term</th>", "<th>Meaning</th>"])}</thead><tbody>` +
     D.glossary.map(g => row([`<td><b>${esc(g[0])}</b></td>`, `<td>${esc(g[1])}</td>`])).join("") + "</tbody>";
   $("#srcs").innerHTML = D.sources.map(([t, u]) => `<li><a href="${u}" ${u.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${esc(t)}</a></li>`).join("");
+
+  // ---------- account change playbook ----------
+  {
+    const C = D.change;
+    $("#chgIntro").textContent = C.intro;
+    $("#chgLead").innerHTML = C.lead.map(([w, t]) => `<div class="card chlead"><b>${esc(w)}</b><span>${esc(t)}</span></div>`).join("");
+    $("#chgPaths").innerHTML = C.paths.map((p, i) => `<div class="card chpath"><span class="num">PATH ${"ABC"[i]}</span><h2 style="font-size:18px;margin:2px 0 4px">${esc(p.name)}</h2><p class="when">${esc(p.when)}</p><ol>${p.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p class="done"><b>Done when:</b> ${esc(p.done)}</p><button class="btn" data-peek="check-${["exp", "shr", "exit"][i]}">Open the checklist</button></div>`).join("");
+    $("#chgT").innerHTML = `<thead>${row(["<th>Department</th>", "<th>Expand</th>", "<th>Shrink</th>", "<th>Close</th>"])}</thead><tbody>` +
+      C.matrix.map(m => row([`<td><b>${roleDot(m[0])}${esc(roleShort(m[0]))}</b></td>`, `<td>${esc(m[1])}</td>`, `<td>${esc(m[2])}</td>`, `<td>${esc(m[3])}</td>`])).join("") + "</tbody>";
+  }
 
   // ---------- checklists ----------
   function checklistHtml(c, inPanel) {
