@@ -20,7 +20,7 @@ const COLUMNS = ['Saved at', 'ID', 'Form', 'Agent', 'Evaluator', 'Evaluation dat
   'NC score', 'CC accuracy', 'EU accuracy', 'BC accuracy', 'Critical errors', 'Final score', 'Result',
   'Missed items', 'Strengths', 'Areas to improve', 'Coaching', 'Record (JSON)', 'Purpose', 'Test', 'Customer phone', 'Edited at', 'Edited by', 'Emailed to agent'];
 // Bumped with every change the page depends on; the page warns when the deployed script is older.
-const SCRIPT_BUILD = '2026-11-30.1';
+const SCRIPT_BUILD = '2026-12-27.1';
 const DELETED_NAME = 'Deleted';
 const KB_NAME = 'KB Log';
 const KB_COLUMNS = ['No', 'Logged at', 'Effective from', 'Type', 'What changed', 'Logged by'];
@@ -500,7 +500,7 @@ function mistakeScan_() {
       const day = String(r.evalDate || r.interactionDate || '').slice(0, 10);
       if (day < d45) return;
       const team = day >= d14, k = nameKey_(r.agent || ''); if (team) res.evals++;
-      const mine = k ? (res.by[k] = res.by[k] || { m: {}, slang: {}, svc: {} }) : null;
+      const mine = k && !onAccount_(r) ? (res.by[k] = res.by[k] || { m: {}, slang: {}, svc: {} }) : null;
       (r.items || []).forEach(function (it) {
         mistakesOf_(it, r.form).forEach(function (m) {
           if (team) res.team[m.id] = (res.team[m.id] || 0) + 1;
@@ -642,7 +642,9 @@ function countLevelOn_(day, cfg) {
   const lv = ['live', 'program', 'both'].indexOf(cfg.countLevel) !== -1 ? cfg.countLevel : 'program';
   return cfg.countFrom && day && day < cfg.countFrom ? 'live' : lv;
 }
+function onAccount_(r) { return !!(r && r.dispute && r.dispute.result === 'account'); }
 function countsOnAgent_(r, cfg) {
+  if (onAccount_(r)) return false;
   const p = r.purpose || 'live';
   if (p !== 'live' && p !== 'program') return false;
   const lv = countLevelOn_(String(r.interactionDate || r.evalDate || '').slice(0, 10), cfg || config_());
@@ -869,14 +871,115 @@ function queueMail_(kind, r) {
   const p = r.purpose || 'live';
   if (['calibration', 'roleplay', 'gauge'].indexOf(p) !== -1) return;
   const c = MAIL_, tz = Session.getScriptTimeZone(), now = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm');
-  const off = kind === 'off';
-  const inner = off
+  const off = kind === 'off', rel = kind === 'release';
+  const inner = rel
+    ? '<div>Evaluation <b dir="ltr">' + esc_(evalId_(r)) + '</b> for <b>' + esc_(r.agent) + '</b> was reviewed by Quality and no longer needs coaching.</div>' +
+      mailNote_(c.greenBg, c.green, c.green, '✅ Back on the queue', esc_(r.agent) + ' can go back on the queue, unless another evaluation is still waiting for coaching.')
+    : off
     ? '<div><b>' + esc_(r.agent) + '</b> failed evaluation <b dir="ltr">' + esc_(evalId_(r)) + '</b> (scored by ' + esc_(r.evaluator || '') + ').</div>' +
       mailNote_(c.redBg || c.amberBg, c.red || c.amber, c.red || c.amber, '⏸ Off the queue until coached', 'Please take <b>' + esc_(r.agent) + '</b> off the queue now. You will get another email when the coaching session is done and confirmed by the agent\'s code.')
     : '<div>The coaching session for <b>' + esc_(r.agent) + '</b> on evaluation <b dir="ltr">' + esc_(evalId_(r)) + '</b> is done.</div>' +
       mailNote_(c.greenBg, c.green, c.green, '✅ Back on the queue', 'Coached by <b>' + esc_(r.coachedBy || '') + '</b>, confirmed by the agent\'s code at <span dir="ltr">' + now + '</span>. ' + esc_(r.agent) + ' can go back on the queue.');
   const html = mailShell_(off ? (c.red || c.amber) : c.green, 'Queue', (off ? '⏸ Off the queue · ' : '✅ Back on the queue · ') + esc_(r.agent), inner, '<span dir="ltr">' + esc_(evalId_(r)) + '</span> · QA Scorecard');
-  try { MailApp.sendEmail({ to: to, subject: (off ? '⏸ Off the queue until coached: ' : '✅ Coached, back on the queue: ') + r.agent + ' [' + evalId_(r) + ']', htmlBody: html, name: 'QA Scorecard' }); } catch (err) { /* best effort */ }
+  try { MailApp.sendEmail({ to: to, subject: (off ? '⏸ Off the queue until coached: ' : rel ? '✅ Reviewed, back on the queue: ' : '✅ Coached, back on the queue: ') + r.agent + ' [' + evalId_(r) + ']', htmlBody: html, name: 'QA Scorecard' }); } catch (err) { /* best effort */ }
+}
+
+// ---------- objection result (Mohamed, 2026-12-27) ----------
+// Decided on the whole call, after the evaluation, by Quality or the owner. r.dispute.result:
+//   account  = proven cause outside the agent's control: the error stays on the account's results, but the call leaves the
+//              agent's score, repeated-failure ladder and coaching list (never turned into a pass: COPC R8.0 3.4.1.e);
+//   fixed    = the evaluation itself was wrong, so the evaluator corrects it (for the agent and the account);
+//   rejected = the objection wasn't accepted, everything stays as it was.
+// Evaluations saved before DISPUTE_FROM can only be decided while they are failed and not coached yet.
+const DISPUTE_FROM = '2026-12-27';
+const DISPUTE_CAUSES = { leader: 'Wrong answer from a team leader / support', kb: 'Knowledge base wrong or outdated', update: 'Update or training that did not reach the agent', system: 'System problem', other: 'Other' };
+const DISPUTE_COL = COLUMNS.length + 1; // 'Objection result', after the email note, so nothing else moves
+function disputeText_(d) {
+  if (!d) return '';
+  return d.result === 'account' ? 'Account only (not on the agent) · ' + (DISPUTE_CAUSES[d.cause] || d.cause) : d.result === 'fixed' ? 'Evaluation was wrong' + (d.fixedAt ? ' · corrected' : ' · to be corrected') : 'Objection rejected (counts)';
+}
+function disputeCell_(sh, row, d) {
+  if (sh.getMaxColumns() < DISPUTE_COL) sh.insertColumnsAfter(sh.getMaxColumns(), DISPUTE_COL - sh.getMaxColumns());
+  if (!sh.getRange(1, DISPUTE_COL).getValue()) sh.getRange(1, DISPUTE_COL).setValue('Objection result').setFontWeight('bold');
+  sh.getRange(row, DISPUTE_COL).setValue(disputeText_(d));
+}
+function setDispute_(id, d, me) {
+  const isQ = readRoster_().quality.some(function (q) { return nameKey_(q) === nameKey_(me.name); });
+  if (!me.owner && !isQ) return { ok: false, error: 'dispute_not_allowed' };
+  d = d || {};
+  const txt = function (v, n) { return String(v || '').trim().slice(0, n); };
+  if (['account', 'fixed', 'rejected'].indexOf(d.result) === -1) return { ok: false, error: 'Bad decision' };
+  if (d.result === 'account' && (!DISPUTE_CAUSES[d.cause] || !txt(d.proof, 500) || !d.noOther)) return { ok: false, error: 'dispute_need' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let r, prev;
+  try {
+    const sh = sheet_(), at = findRow_(sh, id);
+    if (at === -1) return { ok: false, error: 'Not found' };
+    r = JSON.parse(sh.getRange(at, JSON_COL).getValue());
+    prev = r.dispute || null;
+    if (r.test || !mailablePurpose_(r.purpose || (r.rolePlay ? 'roleplay' : r.sampleRef ? 'calibration' : 'live'))) return { ok: false, error: 'dispute_closed' };
+    const savedAt = sh.getRange(at, 1).getValue(), saved = new Date(savedAt).getTime() ? new Date(savedAt) : new Date(r.savedAt || 0);
+    const isNew = Utilities.formatDate(saved, Session.getScriptTimeZone(), 'yyyy-MM-dd') >= DISPUTE_FROM;
+    if (!prev && !isNew && !(r.result === 'Fail' && !wasCoached_(r))) return { ok: false, error: 'dispute_closed' };
+    const now = new Date().toISOString();
+    r.dispute = { result: d.result, cause: d.result === 'account' ? d.cause : '', proof: txt(d.proof, 500), correct: d.result === 'account' ? txt(d.correct, 1000) : '', by: me.name || 'owner', at: now };
+    if (prev) r.dispute.log = (prev.log || []).concat([{ result: prev.result, cause: prev.cause || '', by: prev.by, at: prev.at }]).slice(-10);
+    r.editedAt = now; r.editedBy = r.dispute.by;
+    const vals = row_(r, savedAt);
+    vals[COLUMNS.length - 1] = sh.getRange(at, COLUMNS.length).getValue();
+    sh.getRange(at, 1, 1, COLUMNS.length).setValues([vals]);
+    format_(sh, at);
+    disputeCell_(sh, at, r.dispute);
+  } finally {
+    lock.releaseLock();
+  }
+  if (r.result === 'Fail' && !wasCoached_(r)) {
+    const was = !!prev && prev.result === 'account', is = r.dispute.result === 'account';
+    if (is && !was) queueMail_('release', r);
+    if (was && !is) queueMail_('off', r);
+  }
+  let emailed = false, emailNote = '';
+  if (d.mail && d.result !== 'fixed' && EMAIL_AGENTS && config_().mailSend !== 'manual') { // a wrong evaluation is emailed once it is corrected
+    const m = disputeMail_(r, readRoster_());
+    if (!m.to) emailNote = 'no_email';
+    else try { MailApp.sendEmail(m); emailed = true; } catch (err) { emailNote = String(err).slice(0, 200); }
+  }
+  return { ok: true, record: r, emailed: emailed, emailNote: emailNote };
+}
+function wasCoached_(r) { return !!(r.coached || r.coachedAt || (r.feedback && r.feedback.coached)); }
+function disputeMail_(r, ro) {
+  const c = MAIL_, d = r.dispute || {}, acc = d.result === 'account', fixed = d.result === 'fixed';
+  const to = ro.emails[r.agent] || '', when = String(r.interactionDate || '').replace('T', ' ');
+  let inner = '<div>Hi <b>' + esc_(r.agent) + '</b>,</div>' +
+    '<div>Quality reviewed evaluation <b dir="ltr">' + esc_(evalId_(r)) + '</b>' + (when ? ' (<span dir="ltr">' + esc_(when) + '</span>)' : '') + '. This is the decision:</div>';
+  if (acc) {
+    inner += mailNote_(c.greenBg, c.green, c.green, '✅ Not counted in your score', 'The error came from something outside your control, so this call does not count in your score or in the repeated-failure stages, and it needs no coaching session. It stays recorded on the account so the cause gets fixed.') +
+      mailSection_('Cause', '<div>' + esc_(DISPUTE_CAUSES[d.cause] || '') + '</div>');
+    if (d.correct) inner += mailSection_('The correct information', mailNote_(c.blueBg, c.blue, c.blue, '', enHtml_(d.correct)));
+    inner += mailNote_(c.amberBg, c.amber, c.amber, 'From now on', 'Please use the correct information on every call. If the same error happens again, it will count.');
+  } else if (fixed) {
+    inner += mailNote_(c.blueBg, c.blue, c.blue, '✏️ The evaluation was corrected', 'Your evaluation had a scoring mistake and it is now corrected. The new result is <b>' + esc_(r.result === 'Pass' ? 'Passed' : 'Failed') + ' (' + pct_(r.final) + ')</b>.');
+  } else {
+    inner += mailNote_(c.grayBg, c.gray, c.gray, 'The result stays the same', 'After the review, the evaluation still counts in your score.') + (d.proof ? mailSection_('Reason', '<div>' + enHtml_(d.proof) + '</div>') : '');
+  }
+  const team = String(config_().senderName || 'Quality Team').trim() || 'Quality Team', byMail = ro.evalEmails[d.by] || '';
+  const mail = { to: to, subject: (acc ? '✅ Not counted in your score' : fixed ? '✏️ Evaluation corrected' : 'Evaluation review') + ' [' + evalId_(r) + ']',
+    htmlBody: mailShell_(acc ? c.green : c.blue, 'Evaluation review', '⚖️ Review result · ' + esc_(r.agent), inner, 'If you have any question, reply to this email.<br><span dir="ltr">' + esc_(evalId_(r)) + '</span> · ' + esc_(team) + ' · Tres Jolie'), name: fromName_(d.by, team) };
+  const cc = [byMail, ro.evalEmails[r.evaluator] || ''].concat(resultCcList_()).filter(function (x, i, a) { return /@/.test(x) && a.indexOf(x) === i && x !== to; });
+  if (byMail) mail.replyTo = byMail;
+  if (cc.length) mail.cc = cc.join(',');
+  return mail;
+}
+// The same email for a team that sends by hand from Outlook.
+function disputeMailHand_(id, me) {
+  const sh = sheet_(), at = findRow_(sh, id);
+  if (at === -1) return { ok: false, error: 'Not found' };
+  const r = JSON.parse(sh.getRange(at, JSON_COL).getValue()), ro = readRoster_();
+  aliasFix_(r, ro);
+  if (!r.dispute) return { ok: false, error: 'No decision yet' };
+  const m = disputeMail_(r, ro), mine = String(me && me.email || '').toLowerCase();
+  return { ok: true, to: m.to, cc: String(m.cc || '').split(',').filter(function (x) { return x && x.toLowerCase() !== mine; }).join(','), subject: m.subject, html: m.htmlBody };
 }
 
 // Coaching session summary to the agent (points coached, what was agreed), sent after the coach saves the session.
@@ -958,6 +1061,7 @@ function findRow_(sh, id) {
 // Correct a saved evaluation in place (same ID), keeping its original save time.
 function updateRecord_(r) {
   if (!r || !r.id || !Array.isArray(r.items)) return { ok: false, error: 'Bad record' };
+  let corrected = null;
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -965,6 +1069,11 @@ function updateRecord_(r) {
     const row = findRow_(sh, r.id);
     if (row === -1) { sh.appendRow(row_(r, new Date())); format_(sh, sh.getLastRow()); syncItems_(r, new Date()); return { ok: true, added: true }; }
     const savedAt = sh.getRange(row, 1).getValue();
+    // The objection result only changes through setDispute_, so a device with an older copy can't drop or invent it.
+    let old = {}; try { old = JSON.parse(sh.getRange(row, JSON_COL).getValue()) || {}; } catch (err) { /* keep going */ }
+    delete r.dispute; if (old.dispute) r.dispute = old.dispute;
+    const scored = function (x) { return JSON.stringify([x.final, (x.items || []).map(function (i) { return i.result; })]); };
+    if (r.dispute && r.dispute.result === 'fixed' && !r.dispute.fixedAt && scored(old) !== scored(r)) { r.dispute.fixedAt = new Date().toISOString(); corrected = old; disputeCell_(sh, row, r.dispute); }
     const vals = row_(r, savedAt);
     vals[COLUMNS.length - 1] = sh.getRange(row, COLUMNS.length).getValue(); // keep the email note
     sh.getRange(row, 1, 1, COLUMNS.length).setValues([vals]);
@@ -973,7 +1082,11 @@ function updateRecord_(r) {
   } finally {
     lock.releaseLock();
   }
-  return { ok: true };
+  if (corrected) { // the correction that followed an accepted objection: tell the agent, and the queue if it no longer fails
+    if (corrected.result === 'Fail' && r.result === 'Pass' && !wasCoached_(corrected)) queueMail_('release', r);
+    if (EMAIL_AGENTS && config_().mailSend !== 'manual') { const m = disputeMail_(r, readRoster_()); if (m.to) try { MailApp.sendEmail(m); } catch (err) { /* best effort */ } }
+  }
+  return { ok: true, dispute: r.dispute };
 }
 
 // Delete an evaluation: the row moves to the 'Deleted' tab (with who and when), so nothing is lost.
@@ -1340,6 +1453,8 @@ function doPost(e) {
       return reply_(sendCoaching_(body.id));
     }
     if (body.action === 'coachCode') return reply_(coachCodeSend_(body.id, me));
+    if (body.action === 'setDispute') return reply_(setDispute_(body.id, body.dispute, me));
+    if (body.action === 'disputeMail') return reply_(disputeMailHand_(body.id, me));
     if (body.action === 'saveCoaching') return reply_(saveCoaching_(body.id, body.coaching || {}, me));
     if (body.action === 'deleteRecord') {
       if (!recordOwnerOk_(me, body.id)) return reply_({ ok: false, error: 'not_yours' });
@@ -1348,6 +1463,7 @@ function doPost(e) {
     }
     const r = body.record;
     if (!r || !r.id || !Array.isArray(r.items)) return reply_({ ok: false, error: 'Bad record' });
+    delete r.dispute;
     if (!me.owner) r.evaluator = me.name; // a signed-in evaluator always saves under their own name
     const fixedFrom = r.purpose || 'live';
     if (config_().mailSend === 'manual' && (!r.mailMode || r.mailMode === 'auto')) r.mailMode = 'outlook'; // a device that hasn't seen the switch to manual yet
