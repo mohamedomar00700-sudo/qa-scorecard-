@@ -132,7 +132,7 @@
     showLogin();
   }
   // A sign-in that ended, or an access key that was changed on the script, sends this device back to the sign-in screen.
-  const permMsg = (e) => (e === "not_owner" ? t("perm_owner") : e === "not_yours" ? t("perm_yours") : /^(calls?_[a-z_]+|gauge_[a-z_]+|coach_code_[a-z]+|pick_need_agent)$/.test(e || "") && t(e) !== e ? t(e) : e);
+  const permMsg = (e) => (e === "not_owner" ? t("perm_owner") : e === "not_yours" ? t("perm_yours") : /^(calls?_[a-z_]+|gauge_[a-z_]+|coach_code_[a-z]+|dispute_[a-z_]+|pick_need_agent)$/.test(e || "") && t(e) !== e ? t(e) : e);
   const checkSignedOut = (j) => {
     const oldKey = j && j.error === "Wrong access key" && settings.key;
     if (!(j && j.error === "signed_out") && !oldKey) return;
@@ -455,7 +455,7 @@
     const notYet = (roster.agents || []).filter((n) => !agentStage(n, all).floor), agents = (roster.agents || []).filter((n) => !notYet.includes(n));
     const week = new Map(), month = new Map();
     for (const r of all) {
-      if (purposeOf(r) !== "program" || r.test || !r.agent) continue;
+      if (purposeOf(r) !== "program" || r.test || !r.agent || onAccount(r)) continue; // a call moved to the account needs a replacement
       const d = String(r.evalDate || r.savedAt || "").slice(0, 10);
       if (d >= ms && d <= now) month.set(r.agent, (month.get(r.agent) || 0) + 1);
       if (d >= ws && d <= now) week.set(r.agent, (week.get(r.agent) || 0) + 1);
@@ -1244,6 +1244,7 @@
     // "Test" hides an evaluation everywhere; people have ticked it on real certifications, so ask once more.
     if (rec.test && !confirm(t("test_confirm"))) return;
     const edit = current.edit;
+    if (edit) { const o = allRecords().find((x) => x.id === edit.id); if (o && o.dispute) rec.dispute = o.dispute; }
     if (edit) Object.assign(rec, { id: edit.id, savedAt: edit.savedAt, editedAt: new Date().toISOString(), editedBy: settings.evaluator || rec.evaluator });
     else {
       const mine = sameEvaluatorDup(rec);
@@ -1266,6 +1267,7 @@
       try {
         const how = edit ? await apiPost({ action: "updateRecord", record: rec }) : await postRecord(rec);
         markSynced(rec.id);
+        if (edit && (apiPost.last || {}).dispute) { rec.dispute = apiPost.last.dispute; loaded.set(rec.id, rec); }
         // The server refused it as a double save of an evaluation it already has: keep only that one.
         const dupOf = !edit && (apiPost.last || {}).duplicateOf;
         if (dupOf) {
@@ -1391,7 +1393,7 @@
       renderDupWarn();
     }, 800);
   }
-  const NEED_BUILD = "2026-11-30.1";
+  const NEED_BUILD = "2026-12-27.1";
   async function loadFromSheet() {
     const say = (t) => $$(".loadInfo").forEach((i) => (i.textContent = t));
     if (!connected()) { say(t("not_connected_load")); return; }
@@ -1653,10 +1655,10 @@
   const isCoached = (r) => !!(r && (r.coached || (r.feedback && r.feedback.coached) || r.coachedAt));
   // Every failed evaluation needs coaching (Agent level, program level, feedback-only, certification, role play, coaching call);
   // only calibration copies are left out, since those test the evaluator, not the agent.
-  const needsCoaching = (r) => !!(r && !r.test && purposeOf(r) !== "calibration" && r.result === "Fail");
+  const needsCoaching = (r) => !!(r && !r.test && purposeOf(r) !== "calibration" && r.result === "Fail" && !onAccount(r));
   const coachTime = (r) => new Date(r.coachedAt || (r.feedback && r.feedback.coachedAt) || 0).getTime() || 0;
   // The post-coaching evaluation linked to a coached evaluation (the newest one if there are several).
-  const followUpOf = (r) => allRecords().filter((x) => x.followOf === r.id && !x.test).sort((a, b) => whenText(b).localeCompare(whenText(a)))[0];
+  const followUpOf = (r) => allRecords().filter((x) => x.followOf === r.id && !x.test && !onAccount(x)).sort((a, b) => whenText(b).localeCompare(whenText(a)))[0];
   const pad2 = (n) => String(n).padStart(2, "0");
   const localDT = (d) => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
   const dtText = (iso) => { const d = new Date(iso); return isNaN(d) ? "–" : localDT(d).replace("T", " "); };
@@ -1666,6 +1668,80 @@
     const fu = followUpOf(r);
     if (fu) return h("div", { class: "meta " + (fu.result === "Pass" ? "ok-txt" : "bad-txt"), text: t(fu.result === "Pass" ? "fu_passed" : "fu_failed", { id: evalIdOf(fu) }) });
     return h("div", { class: "meta warn", text: t("fu_waiting") });
+  }
+  // ---------- objection result (Mohamed, 2026-12-27) ----------
+  // One decision on the whole call, after it was scored, by Quality or the owner (Apps Script: setDispute_ checks the same rules).
+  // account = a proven cause outside the agent's control: the call stays in the account's numbers and leaves the agent's score,
+  // repeated-failure ladder and coaching list. fixed = the evaluation was wrong and gets corrected. rejected = nothing changes.
+  const DISPUTE_FROM = "2026-12-27";
+  const DISPUTE_CAUSES = { leader: ["ليدر أو سبورت جاوب غلط", "Wrong answer from a team leader / support"], kb: ["النولدج بيز غلط أو قديمة", "Knowledge base wrong or outdated"],
+    update: ["تحديث أو تدريب موصلش للإيجنت", "Update or training that didn't reach the agent"], system: ["مشكلة سيستم", "System problem"], other: ["سبب تاني", "Other"] };
+  function onAccount(r) { return !!(r && r.dispute && r.dispute.result === "account"); }
+  const causeName = (k) => (DISPUTE_CAUSES[k] ? tl(...DISPUTE_CAUSES[k]) : k || "–");
+  const disputeEn = (d) => (!d ? "" : d.result === "account" ? "Account only (not on the agent)" : d.result === "fixed" ? "Evaluation was wrong" + (d.fixedAt ? " (corrected)" : " (to be corrected)") : "Objection rejected (counts)");
+  const canDispute = (r) => connected() && !!r && mailable(r) && (isOwner() || isQualityName(settings.who)) &&
+    (!!r.dispute || ymdOf(new Date(r.savedAt || (r.evalDate || "2000-01-01") + "T12:00:00")) >= DISPUTE_FROM || (r.result === "Fail" && !isCoached(r)));
+  const disputeButton = (r) => (canDispute(r) ? h("button", { type: "button", class: "ghost", text: tl("⚖️ نتيجة الاعتراض", "⚖️ Objection result"), onclick: () => openDispute(r) }) : null);
+  function disputeBadge(r) {
+    const d = r.dispute; if (!d) return null;
+    const tip = [d.proof, d.by, dtText(d.at)].filter(Boolean).join(" · ");
+    if (d.result === "account") return h("div", { title: tip }, h("span", { class: "pill acct", text: tl("🏢 على الأكاونت بس", "🏢 Account only") }), h("div", { class: "meta", text: causeName(d.cause) }));
+    if (d.result === "fixed") return h("div", { class: "meta " + (d.fixedAt ? "ok-txt" : "warn"), title: tip, text: d.fixedAt ? tl("✏️ اتعدّل بعد الاعتراض", "✏️ Corrected after an objection") : tl("✏️ التقييم غلط، مستني التعديل", "✏️ Evaluation was wrong, waiting for the correction") });
+    return h("div", { class: "meta", title: tip, text: tl("⚖️ الاعتراض اترفض", "⚖️ Objection rejected") });
+  }
+  function openDispute(r) {
+    const d = r.dispute || {}, missed = (r.items || []).filter(isMiss);
+    const radio = (v, title, sub) => { const i = h("input", { type: "radio", name: "dsp", value: v }); i.checked = d.result === v; i.onchange = sync; return h("label", { class: "check dsp-opt" }, i, h("span", {}, h("b", { text: title }), h("span", { class: "meta", text: sub }))); };
+    const val = () => (ov.querySelector("input[name=dsp]:checked") || {}).value || "";
+    const cause = h("select", {}, h("option", { value: "", text: "–" }), ...Object.keys(DISPUTE_CAUSES).map((k) => h("option", { value: k, text: causeName(k) }))); cause.value = d.cause || "";
+    const proof = h("input", { type: "text", maxlength: 500, value: d.proof || "" }), proofLb = h("span", {});
+    const correct = h("textarea", { rows: 2, maxlength: 1000 }); correct.value = d.correct || "";
+    const noOther = h("input", { type: "checkbox" }); noOther.checked = d.result === "account";
+    const mail = h("input", { type: "checkbox" }), msg = h("div", { class: "msg" });
+    const causeLb = h("label", {}, tl("السبب", "Cause"), cause), correctLb = h("label", {}, tl("المعلومة الصح (بتتبعت للإيجنت)", "The correct information (sent to the agent)"), correct);
+    const otherLb = h("label", { class: "check" }, noOther, tl("راجعت المكالمة ومفيهاش غلطة تانية من الإيجنت تسقّطها لوحدها", "I checked the call: no other error by the agent fails it on its own"));
+    const mailLb = h("label", { class: "check" }, mail, tl("ابعت القرار للإيجنت على الإيميل", "Email the decision to the agent"));
+    const proofBox = h("label", {}, proofLb, proof);
+    const fixNote = h("p", { class: "hint", text: canChange(r) ? tl("بعد الحفظ التقييم هيفتح علشان تعدّله، ولما تحفظ التعديل الإيجنت بيوصله إيميل بالنتيجة الجديدة.", "After saving, the evaluation opens for you to correct; once the correction is saved the agent gets the new result by email.") : tl("بعد الحفظ بلّغ " + (r.evaluator || "المقيّم") + " يعدّل التقييم.", "After saving, ask " + (r.evaluator || "the evaluator") + " to correct the evaluation.") });
+    const save = h("button", { type: "button", text: tl("حفظ القرار", "Save the decision") });
+    const close = () => ov.remove(), hrs = hoursBetween(failStart(r), new Date().toISOString());
+    const opts = [radio("rejected", tl("الاعتراض مرفوض", "Objection rejected"), tl("محسوبة على الإيجنت والأكاونت زي ما هي", "Still counts on the agent and the account")),
+      radio("account", tl("على الأكاونت بس", "Account only"), tl("السبب خارج عن إرادة الإيجنت ومثبت: مش محسوبة عليه، ومحسوبة على الأكاونت", "Proven cause outside the agent's control: not on the agent, still on the account")),
+      radio("fixed", tl("التقييم نفسه كان غلط", "The evaluation was wrong"), tl("يتعدّل للإيجنت والأكاونت", "Corrected for the agent and the account"))];
+    const ov = h("div", { class: "overlay", onclick: (e) => { if (e.target === ov) close(); } }, h("div", { class: "card dialog" },
+      h("h2", { text: tl("⚖️ نتيجة الاعتراض · ", "⚖️ Objection result · ") + (r.agent || "") }),
+      h("div", { class: "meta", dir: "auto", text: [evalIdOf(r), whenText(r), pct(r.final) + " " + (r.result === "Fail" ? "✗" : "✓")].join(" · ") }),
+      !r.dispute && hrs !== null && hrs > 48 ? h("p", { class: "hint", text: tl("⏱ عدّى أكتر من 48 ساعة على التقييم (مدة الاعتراض). تقدر تكمّل لو الاعتراض اتقدّم في وقته.", "⏱ More than 48 hours since the evaluation (the objection window). Go on if the objection was raised in time.") }) : null,
+      missed.length ? h("details", { open: missed.length <= 4 ? "" : null }, h("summary", { text: tl("الأخطاء في المكالمة", "Errors in this call") + " (" + missed.length + ")" }), h("ul", {}, missed.map((i) => h("li", { text: (i.kind === "NC" ? "" : "[" + i.kind + "] ") + i.text + (i.comment ? " — " + i.comment : "") })))) : null,
+      ...opts, causeLb, proofBox, correctLb, otherLb, fixNote, mailLb, msg,
+      h("div", { class: "row" }, save, h("button", { type: "button", class: "ghost", text: t("cancel"), onclick: close }))));
+    function sync(e) {
+      const v = val(), acc = v === "account";
+      [causeLb, correctLb, otherLb].forEach((x) => (x.style.display = acc ? "" : "none"));
+      proofBox.style.display = v ? "" : "none"; fixNote.style.display = v === "fixed" ? "" : "none"; mailLb.style.display = v && v !== "fixed" ? "" : "none";
+      proofLb.textContent = acc ? tl("الإثبات (رسالة، تيكت، نسخة الصفحة وقتها…)", "Proof (message, ticket, the page at that time…)") : v === "fixed" ? tl("إيه اللي كان غلط (اختياري)", "What was wrong (optional)") : tl("سبب الرفض (اختياري)", "Reason (optional)");
+      if (e) mail.checked = acc;
+    }
+    sync();
+    save.onclick = async () => {
+      const v = val(), bad = (m) => { msg.className = "msg err"; msg.textContent = m; };
+      if (!v) return bad(tl("اختار القرار الأول.", "Pick the decision first."));
+      if (v === "account" && (!cause.value || !proof.value.trim())) return bad(tl("اختار السبب واكتب الإثبات.", "Pick the cause and write the proof."));
+      if (v === "account" && !noOther.checked) return bad(tl("لو فيه غلطة تانية من الإيجنت تسقّط المكالمة، تفضل محسوبة عليه. لو مفيش، علّم على المراجعة.", "If another error by the agent fails the call, it still counts. If there is none, tick the check."));
+      save.disabled = true; msg.className = "msg"; msg.textContent = t("saving");
+      try {
+        const j = await apiPostJson({ action: "setDispute", id: r.id, dispute: { result: v, cause: cause.value, proof: proof.value.trim(), correct: correct.value.trim(), noOther: noOther.checked, mail: mail.checked && mailMode() === "auto" } });
+        const rec = Object.assign({}, r, { dispute: j.record.dispute, editedAt: j.record.editedAt, editedBy: j.record.editedBy });
+        loaded.set(rec.id, rec);
+        const local = store(LS_EVALS) || [];
+        if (local.some((x) => x.id === rec.id)) store(LS_EVALS, local.map((x) => (x.id === rec.id ? rec : x)));
+        close(); refreshViews();
+        if (v === "fixed") { toast("ok", "✓ " + tl("اتحفظ. ", "Saved. ") + fixNote.textContent); if (canChange(rec)) openRecord(rec); return; }
+        if (mail.checked && mailMode() !== "auto") { await openDesigned(rec, "disputeMail"); return; }
+        toast(j.emailNote ? "err" : "ok", "✓ " + tl("القرار اتحفظ", "Decision saved") + (j.emailed ? tl(" واتبعت للإيجنت", " and emailed to the agent") : j.emailNote ? tl("، بس الإيميل متبعتش: ", ", but the email wasn't sent: ") + (j.emailNote === "no_email" ? tl("مفيش إيميل للإيجنت في الأسماء", "no email for the agent in the Names list") : j.emailNote) : ""));
+      } catch (e) { save.disabled = false; bad(e.message === "Bad record" ? t("dispute_old_script") : t("save_failed", { e: e.message })); }
+    };
+    document.body.append(ov);
   }
   // Coaching session on an evaluation: when it happened, the points coached and what was agreed. Saved on the evaluation,
   // then a summary email goes to the agent. The agent's first call after it is scored as "post-coaching" (followOf).
@@ -1806,7 +1882,7 @@
   // live = Agent level, program = Program level, both; calls before countFrom keep Agent level. Apps Script: countsOnAgent_.
   const countLevel = () => (["live", "program", "both"].includes(teamCfg.countLevel) ? teamCfg.countLevel : "program");
   const countLevelOn = (day) => (teamCfg.countFrom && day && day < teamCfg.countFrom ? "live" : countLevel());
-  const countsOnAgent = (r) => { const p = purposeOf(r); if (p !== "live" && p !== "program") return false; const lv = countLevelOn(callDay(r)); return lv === "both" || lv === p; };
+  const countsOnAgent = (r) => { if (onAccount(r)) return false; const p = purposeOf(r); if (p !== "live" && p !== "program") return false; const lv = countLevelOn(callDay(r)); return lv === "both" || lv === p; };
   const notCounted = (r) => ["live", "program"].includes(purposeOf(r)) && !countsOnAgent(r);
   const levelCounts = (p) => countLevel() === "both" || countLevel() === p;
   // The evaluation type as the scorecard names it (Agent level, Program level, Extra target, ...), for reports and exports.
@@ -1837,7 +1913,7 @@
     if ($("#recFrom") && $("#recTo")) { pFrom = $("#recFrom").value; pTo = $("#recTo").value; if (f.per && !pFrom && !pTo) { [pFrom, pTo] = periodRange(f.per); $("#recFrom").value = pFrom; $("#recTo").value = pTo; } }
     const qd = f.q.replace(/[^\d]/g, "");
     const recs = all.filter((r) => (!f.ev || r.evaluator === f.ev) && (!f.ag || r.agent === f.ag) &&
-      (!f.p || (f.p === "test" ? r.test : !r.test && purposeOf(r) === f.p)) && (!f.tag || r.callTag === f.tag) && (!f.m || (r.method || "recording") === f.m) && (!f.sel || (f.sel === "unsent" ? mailUnsent(r) : f.sel === "uncoached" ? (needsCoaching(r) && !isCoached(r)) : f.sel === "coached" ? isCoached(r) : selectionOf(r) === f.sel)) &&
+      (!f.p || (f.p === "test" ? r.test : !r.test && purposeOf(r) === f.p)) && (!f.tag || r.callTag === f.tag) && (!f.m || (r.method || "recording") === f.m) && (!f.sel || (f.sel === "unsent" ? mailUnsent(r) : f.sel === "uncoached" ? (needsCoaching(r) && !isCoached(r)) : f.sel === "coached" ? isCoached(r) : f.sel === "account" ? onAccount(r) : f.sel === "disputed" ? !!r.dispute : selectionOf(r) === f.sel)) &&
       (!pFrom || callDay(r) >= pFrom) && (!pTo || callDay(r) <= pTo) &&
       (!f.q || [evalIdOf(r), r.id, r.odooRef, r.sampleRef, r.agent, r.evaluator].some((x) => String(x || "").toLowerCase().includes(f.q)) || (qd.length >= 4 && normPhone(r.phone).includes(qd))))
       .sort((a, b) => whenText(b).localeCompare(whenText(a)));
@@ -1847,7 +1923,7 @@
       h("button", { type: "button", text: t("mail_unsent_show"), onclick: () => { $("#recSel").value = "unsent"; renderRecords(); } })));
     if (!recs.length) { out.append(h("div", { class: "empty", text: all.length ? t("db_nomatch") : t("db_empty") })); return; }
     // Summary strip for what is listed; the coaching and email numbers filter the list when clicked.
-    const real = recs.filter((r) => !r.test), fins = real.map((r) => r.final).filter((x) => x !== null && x !== undefined);
+    const real = recs.filter((r) => !r.test && !(f.ag && onAccount(r))), fins = real.map((r) => r.final).filter((x) => x !== null && x !== undefined);
     const passN = real.filter((r) => r.result === "Pass").length, unc = real.filter((r) => needsCoaching(r) && !isCoached(r)).length, uns = recs.filter(mailUnsent).length;
     const stat = (k, v, cls, on) => h(on ? "button" : "div", Object.assign({ class: "rec-stat" + (cls ? " " + cls : "") }, on ? { type: "button", onclick: on } : {}), h("b", { text: String(v) }), h("span", { text: k }));
     out.append(h("div", { class: "rec-stats" },
@@ -1868,11 +1944,12 @@
         mailable(r) && r.mailQueued && !r.mailedAt ? h("span", { class: "meta warn", title: t("mail_queued_tip"), text: "⏳ " + t("mail_queued") }) : null,
         mailUnsent(r) && canChange(r) ? h("button", { type: "button", class: "ghost", title: t("mail_mark_hint"), text: t("mail_mark"), onclick: () => markMailed(r) }) : null,
         !isCoached(r) && !r.test && (countsOnAgent(r) || ["certcall", "coaching", "postcoach"].includes(purposeOf(r))) && (canChange(r) || connected()) ? h("button", { type: "button", class: "ghost", text: t("coach_btn"), onclick: () => openCoaching(r) }) : null,
+        disputeButton(r),
         r.test && canChange(r) && connected() ? h("button", { type: "button", class: "ghost", text: t("test_unmark"), onclick: (e) => unmarkTest([r], e.currentTarget) }) : null,
         canChange(r) ? h("button", { type: "button", class: "ghost", text: t("del"), onclick: () => deleteRecord(r) }) : null))),
       h("td", { dir: "ltr" }, h("div", { text: whenText(r) }), h("div", { class: "meta eval-id-tag", title: t("c_eval_id"), text: evalIdOf(r), onclick: () => { navigator.clipboard && navigator.clipboard.writeText(evalIdOf(r)); toast("ok", t("eval_id_copied", { id: evalIdOf(r) })); } })), h("td", { text: r.agent || "–" }), h("td", { text: r.evaluator || "–" }),
       h("td", { text: formName(r.form) }), h("td", { text: typeLabel(r.form, r.type || "") || "–" }),
-      h("td", {}, h("span", { class: "pill " + (r.test ? "na" : purposeOf(r) === "live" ? "good" : purposeOf(r) === "program" ? "prog" : "info"), title: purposeTag(r), text: String(purposeTag(r)).replace(/\s*\(.*\)\s*$/, "") }), r.callTag ? h("span", { class: "pill tag-" + r.callTag, text: t("tag_" + r.callTag) }) : null, r.method === "sidebyside" ? h("div", { class: "meta", text: t("m_sidebyside") }) : null, selectionOf(r) === "targeted" && purposeOf(r) !== "postcoach" ? h("div", { class: "meta", text: t("sel_targeted") }) : null, coachBadge(r), followBadge(r), r.followOfId ? h("div", { class: "meta", text: t("fu_of", { id: r.followOfId }) }) : null, mailPending(r) ? h("div", { class: "meta warn", text: "✉ " + t("mail_pending") }) : null, pickTrail(r) ? h("div", { class: "meta warn", title: pickTrail(r), text: "🎲 " + t("pick_repicked", { n: r.pickLog.length - 1 }) }) : null, r.sampleRef ? h("div", { class: "meta", text: r.sampleRef }) : null),
+      h("td", {}, h("span", { class: "pill " + (r.test ? "na" : purposeOf(r) === "live" ? "good" : purposeOf(r) === "program" ? "prog" : "info"), title: purposeTag(r), text: String(purposeTag(r)).replace(/\s*\(.*\)\s*$/, "") }), r.callTag ? h("span", { class: "pill tag-" + r.callTag, text: t("tag_" + r.callTag) }) : null, r.method === "sidebyside" ? h("div", { class: "meta", text: t("m_sidebyside") }) : null, selectionOf(r) === "targeted" && purposeOf(r) !== "postcoach" ? h("div", { class: "meta", text: t("sel_targeted") }) : null, disputeBadge(r), coachBadge(r), followBadge(r), r.followOfId ? h("div", { class: "meta", text: t("fu_of", { id: r.followOfId }) }) : null, mailPending(r) ? h("div", { class: "meta warn", text: "✉ " + t("mail_pending") }) : null, pickTrail(r) ? h("div", { class: "meta warn", title: pickTrail(r), text: "🎲 " + t("pick_repicked", { n: r.pickLog.length - 1 }) }) : null, r.sampleRef ? h("div", { class: "meta", text: r.sampleRef }) : null),
       h("td", { dir: "ltr", text: refText(r) || "–" }),
       h("td", { class: "num" }, h("span", { class: "pill " + (r.result === "Pass" ? "good" : "bad"), text: pct(r.final) })))));
     out.append(tbl);
@@ -2759,7 +2836,7 @@
     const agents = [...new Set(list.filter((r) => months.includes(callDay(r).slice(0, 7))).map((r) => r.agent).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     const at = h("table", { class: "mom-table mom-heat" }, h("tr", {}, h("th", { text: t("c_agent") }), ...labels.map((l) => h("th", { class: "num", text: l })), h("th", { class: "num", text: tl("آخر شهر مقابل اللي قبله", "Last vs previous") })));
     agents.forEach((a) => {
-      const vals = months.map((m) => { const l = inM(m).filter((r) => r.agent === a); return { v: momAvg(l, "final"), n: l.length, c: l.filter((r) => r.critical > 0).length }; });
+      const vals = months.map((m) => { const l = inM(m).filter((r) => r.agent === a && !onAccount(r)); return { v: momAvg(l, "final"), n: l.length, c: l.filter((r) => r.critical > 0).length }; });
       const got = vals.map((x, i) => [x, i]).filter(([x]) => x.v !== null), last = got[got.length - 1], prevV = got[got.length - 2];
       at.append(h("tr", {}, h("td", { text: a }), ...vals.map((x) => h("td", { class: "num mom-c " + (x.v === null ? "" : x.v >= PASS ? "ok" : "low"), title: x.n ? x.n + " " + tl("تقييم", "evaluations") + (x.c ? " · " + x.c + " " + tl("فيها كريتيكال", "with critical") : "") : "", text: x.v === null ? "–" : pct(x.v) + (x.c ? " ⚠" : "") })),
         dCell(last && prevV && last[1] === months.length - 1 ? last[0].v - prevV[0].v : null)));
@@ -3073,6 +3150,7 @@
         !c.coached && connected() ? h("button", { type: "button", text: t("coach_btn"), onclick: () => openCoaching(r) }) : null,
         c.coached && !c.fu ? h("button", { type: "button", text: t("co_btn_passed"), onclick: () => startPassedCall(r) }) : null,
         c.coached ? h("button", { type: "button", class: "ghost", text: t("co_btn_edit"), onclick: () => openCoaching(r) }) : null,
+        disputeButton(r),
         c.step === "refail" && connected() ? h("button", { type: "button", text: t("coach_btn"), onclick: () => openCoaching(c.fu) }) : null,
         canChange(r) ? h("button", { type: "button", class: "ghost", text: t("open_edit"), onclick: () => openRecord(r) }) : null);
       tbl.append(h("tr", { class: c.open ? "" : "muted" }, failCell, coachCell, passedCell, statusCell, act));
@@ -3087,7 +3165,7 @@
   function renderCopcAlerts(boxId, recs, allLive) {
     const box = $(boxId); if (!box) return;
     box.innerHTML = "";
-    const valid = (recs || []).filter((r) => !r.test && (countsOnAgent(r) || ["certcall", "postcoach"].includes(purposeOf(r))));
+    const valid = (recs || []).filter((r) => !r.test && !onAccount(r) && (countsOnAgent(r) || ["certcall", "postcoach"].includes(purposeOf(r))));
     if (!valid.length) { box.hidden = true; return; }
     const sla = coachSlaHours();
     const byAgCrit = new Map();
@@ -3113,7 +3191,7 @@
       const tb = h("table", {}, h("tr", {}, [t("c_when"), t("c_agent"), t("evaluator"), t("final"), t("copc_col_coaching", { h: sla }), t("copc_col_followup")].map((x, i) => h("th", { class: i === 3 ? "num" : "", text: x }))));
       failed.slice(0, 25).forEach((r) => {
         const hrs = coachHours(r), done = isCoached(r);
-        const nextEval = (allLive || []).filter((x) => x.id !== r.id && !x.test && (countsOnAgent(x) || purposeOf(x) === "certcall") && x.agent === r.agent && callDay(x) > callDay(r))
+        const nextEval = (allLive || []).filter((x) => x.id !== r.id && !x.test && !onAccount(x) && (countsOnAgent(x) || purposeOf(x) === "certcall") && x.agent === r.agent && callDay(x) > callDay(r))
           .sort((a, b) => callDay(a).localeCompare(callDay(b)))[0];
         const cCell = h("td", {},
           done ? h("span", { class: "pill " + (hrs !== null && hrs > sla ? "warn" : "good"), text: t("coach_done_tag") + (hrs !== null ? " · " + t(hrs <= sla ? "coach_within_sla" : "coach_late_sla", { h: hrs }) : "") })
@@ -3424,7 +3502,7 @@
     const [from, to, pFrom, pTo] = dbRange();
     renderDbPromises({ agent: $("#dbAgent").value || "", from, to });
     const f = { form: $("#dbForm").value, agent: $("#dbAgent").value, ev: $("#dbEvaluator").value, type: $("#dbType").value, level: dbState.level };
-    const base = all.filter((r) => !r.test && (!f.form || r.form === f.form) && (!f.agent || r.agent === f.agent) && (!f.ev || r.evaluator === f.ev) && (!f.type || r.type === f.type) && levelOk(r, f.level));
+    const base = all.filter((r) => !r.test && (!f.form || r.form === f.form) && (!f.agent || (r.agent === f.agent && !onAccount(r))) && (!f.ev || r.evaluator === f.ev) && (!f.type || r.type === f.type) && levelOk(r, f.level));
     const inR = (a, b) => (r) => (!a || callDay(r) >= a) && (!b || callDay(r) <= b);
     const recs = base.filter(inR(from, to));
     const prev = pFrom && pTo ? base.filter(inR(pFrom, pTo)) : null;
@@ -3504,10 +3582,10 @@
 
     // Agents
     const by = new Map();
-    recs.forEach((r) => { const k = r.agent || "–"; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+    recs.filter((r) => !onAccount(r)).forEach((r) => { const k = r.agent || "–"; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
     const agents = [...by.entries()].map(([agent, list]) => {
       const fa = fin(list), crit = list.reduce((s, r) => s + (r.critical || 0), 0);
-      const pl = prev ? prev.filter((r) => (r.agent || "–") === agent) : [];
+      const pl = prev ? prev.filter((r) => (r.agent || "–") === agent && !onAccount(r)) : [];
       return { agent, list, fin: fa, pass: passOf(list), nc: ncOf(list), cc: accOf(list, "cc"), eu: accOf(list, "eu"), bc: accOf(list, "bc"), crit, ok: fa !== null && fa >= PASS && crit === 0, delta: pl.length && fa !== null ? fa - fin(pl) : null };
     }).sort((a, b) => (b.fin || 0) - (a.fin || 0));
     section("#dbAgentsChart", t("by_agent"), t("by_agent_hint"),
@@ -3573,14 +3651,15 @@
 
   // ---------- reports: pick period, filters and sections, then download as PDF or Excel ----------
   const LS_REPORT = "qa_report";
-  const RP_SECTIONS = ["summary", "monthly", "pareto", "categories", "agents", "matrix", "trend", "types", "critlog", "evaluators", "coaching"];
-  const RP_DEFAULT = ["summary", "monthly", "pareto", "categories", "agents", "matrix", "trend", "critlog"];
+  const RP_SECTIONS = ["summary", "monthly", "pareto", "categories", "agents", "matrix", "trend", "types", "critlog", "disputes", "evaluators", "coaching"];
+  const RP_DEFAULT = ["summary", "monthly", "pareto", "categories", "agents", "matrix", "trend", "critlog", "disputes"];
   let rpState = Object.assign({ preset: "month", secs: RP_DEFAULT.slice() }, store(LS_REPORT) || {});
   // New section (2026-12-09): switch it on once for people who saved their choices before it existed.
   if (!rpState.momAdded) { rpState.momAdded = 1; if (!rpState.secs.includes("monthly")) rpState.secs = RP_SECTIONS.filter((x) => x === "monthly" || rpState.secs.includes(x)); store(LS_REPORT, rpState); }
+  if (!rpState.dspAdded) { rpState.dspAdded = 1; rpState.secs = RP_SECTIONS.filter((x) => x === "disputes" || rpState.secs.includes(x)); store(LS_REPORT, rpState); }
   // Short Excel sheet names (Excel allows 31 characters).
   const RP_SHEET = {};
-  const rpSheetNames = () => { const n = { summary: "Summary", monthly: "Month over month", pareto: "Most missed (Pareto)", categories: "By category", agents: "Agents", matrix: "Agent x attribute", trend: "Weekly trend", types: "By type & outcome", critlog: "Critical errors", evaluators: "Evaluators", coaching: "Coaching focus" };
+  const rpSheetNames = () => { const n = { summary: "Summary", monthly: "Month over month", pareto: "Most missed (Pareto)", categories: "By category", agents: "Agents", matrix: "Agent x attribute", trend: "Weekly trend", types: "By type & outcome", critlog: "Critical errors", disputes: "Objection results", evaluators: "Evaluators", coaching: "Coaching focus" };
     RP_SECTIONS.forEach((k) => (RP_SHEET[t("rp_s_" + k)] = n[k])); };
   const isMiss = (i) => i.result === "Not met" || i.result === "Error";
   function rpRange(p) {
@@ -3613,6 +3692,7 @@
         stat.set(key, { key, form: r.form, id: it.id, kind: it.kind, text: (def && L(def, "label")) || it.text, full: (def && L(def, "item")) || it.text, section: def && def.section, n: 0, miss: 0, agents: new Map() });
       }
       const s = stat.get(key); s.n++; if (isMiss(it)) s.miss++;
+      if (onAccount(r)) return;
       const a = s.agents.get(r.agent) || { n: 0, miss: 0 }; a.n++; if (isMiss(it)) a.miss++; s.agents.set(r.agent, a);
     }));
     return [...stat.values()];
@@ -3642,7 +3722,7 @@
     if (rpState.preset !== "custom") { const [a, b] = rpRange(rpState.preset); $("#rpFrom").value = a; $("#rpTo").value = b; }
     syncChips();
     const f = { form: $("#rpForm").value, agent: $("#rpAgent").value, ev: $("#rpEvaluator").value, type: $("#rpType").value, level: $("#rpLevel").value || "agent", method: $("#rpMethod").value, from: $("#rpFrom").value, to: $("#rpTo").value };
-    const pick = (from, to) => all.filter((r) => (!f.form || r.form === f.form) && (!f.agent || r.agent === f.agent) && (!f.ev || r.evaluator === f.ev) && (!f.type || r.type === f.type) &&
+    const pick = (from, to) => all.filter((r) => (!f.form || r.form === f.form) && (!f.agent || (r.agent === f.agent && !onAccount(r))) && (!f.ev || r.evaluator === f.ev) && (!f.type || r.type === f.type) &&
       (!f.method || (r.method || "recording") === f.method) && (!from || callDay(r) >= from) && (!to || callDay(r) <= to) &&
       (f.level === "all" ? !["calibration", "roleplay"].includes(purposeOf(r)) : levelOk(r, f.level)));
     const recs = pick(f.from, f.to);
@@ -3699,10 +3779,10 @@
         h("h3", { text: t("rp_area") }),
         rpTable([t("rp_area"), t("rp_misses"), t("rp_applied"), t("rp_rate")], [...secs.entries()].sort((a, b) => b[1].miss / (b[1].n || 1) - a[1].miss / (a[1].n || 1)).map(([k, v]) => [k, v.miss, v.n, v.n ? pct(v.miss / v.n) : "–"]), [1, 2, 3])));
     }
-    const byAgent = new Map(); recs.forEach((r) => { const k = r.agent || "–"; if (!byAgent.has(k)) byAgent.set(k, []); byAgent.get(k).push(r); });
+    const byAgent = new Map(); recs.filter((r) => !onAccount(r)).forEach((r) => { const k = r.agent || "–"; if (!byAgent.has(k)) byAgent.set(k, []); byAgent.get(k).push(r); });
     const agentNames = [...byAgent.keys()].sort((a, b) => (rpStats(byAgent.get(b)).avg || 0) - (rpStats(byAgent.get(a)).avg || 0));
     if (on("agents")) {
-      const rows = agentNames.map((a) => { const l = byAgent.get(a), s = rpStats(l), ps = prev ? rpStats(prev.filter((r) => r.agent === a)) : null;
+      const rows = agentNames.map((a) => { const l = byAgent.get(a), s = rpStats(l), ps = prev ? rpStats(prev.filter((r) => r.agent === a && !onAccount(r))) : null;
         const top = itemStats(l).filter((x) => x.miss).sort((x, y) => y.miss - x.miss)[0];
         const ok = s.avg !== null && s.avg >= PASS && !l.some((r) => r.critical > 0);
         return [a, s.n, pct(s.avg), ps && ps.n ? signed(s.avg - ps.avg) : "–", pct(s.pass), pct(s.nc), pct(s.cc), pct(s.eu), pct(s.bc), l.reduce((x, r) => x + (r.critical || 0), 0), ahtText(s.aht), top ? iname(top) + " (" + top.miss + ")" : "–", { text: ok ? t("st_ok") : t("st_bad"), class: ok ? "good-txt" : "bad-txt" }]; });
@@ -3732,6 +3812,13 @@
         rpTable(head(t("f_type")), grp("type", (r) => typeLabel(r.form, r.type)), [1, 2, 3, 4]),
         h("h3", { text: t("rp_outcome") }), rpTable(head(t("rp_outcome")), grp("outcome", (r) => r.outcome), [1, 2, 3, 4]),
         h("h3", { text: t("rp_method") }), rpTable(head(t("rp_method")), grp("method", (r) => t(r.method === "sidebyside" ? "rp_m_sbs" : "m_recording")), [1, 2, 3, 4])));
+    }
+    if (on("disputes")) {
+      const ds = recs.filter((r) => r.dispute), acc = ds.filter(onAccount), N = (k) => ds.filter((r) => r.dispute.result === k).length;
+      out.append(rpCard(t("rp_s_disputes"), tl("قرارات الاعتراض على مكالمات الفترة. \"على الأكاونت\" = السبب خارج عن إرادة الإيجنت: محسوبة في أرقام الأكاونت ومش في أرقامه.", "Objection decisions on the period's calls. \"Account only\" = a cause outside the agent's control: in the account's numbers, not in the agent's."),
+        ds.length ? h("div", { class: "tiles" }, [[tl("على الأكاونت بس", "Account only"), acc.length, pct(acc.length / recs.length) + tl(" من التقييمات", " of evaluations")], [tl("التقييم كان غلط", "Evaluation was wrong"), N("fixed"), ""], [tl("اعتراض مرفوض", "Rejected"), N("rejected"), ""]].map(([k, v, sub]) => h("div", { class: "tile" }, h("div", { class: "tile-k", text: k }), h("div", { class: "tile-v", text: String(v) }), h("div", { class: "tile-s", text: sub })))) : h("div", { class: "empty", text: tl("مفيش اعتراضات متسجلة في الفترة دي.", "No objections recorded in this period.") }),
+        acc.length ? rpTable([tl("السبب الخارجي", "Outside cause"), tl("مكالمات", "Calls"), "%"], Object.keys(DISPUTE_CAUSES).map((k) => [causeName(k), acc.filter((r) => r.dispute.cause === k).length]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, n, pct(n / acc.length)]), [1, 2]) : null,
+        ds.length ? rpTable([t("c_when"), t("c_agent"), tl("القرار", "Decision"), tl("السبب", "Cause"), tl("الإثبات / الملاحظة", "Proof / note"), tl("قرار مين", "Decided by"), "ID"], ds.slice().sort((a, b) => whenText(b).localeCompare(whenText(a))).map((r) => [whenText(r), r.agent || "", { account: tl("على الأكاونت بس", "Account only"), fixed: tl("التقييم كان غلط", "Evaluation was wrong"), rejected: tl("مرفوض", "Rejected") }[r.dispute.result], onAccount(r) ? causeName(r.dispute.cause) : "–", r.dispute.proof || "", r.dispute.by || "", evalIdOf(r)])) : null));
     }
     if (on("critlog")) {
       const rows = [];
@@ -3834,7 +3921,7 @@
       const g2 = showL ? h("div", { class: "mt-grid" }) : grid;
       g2.append(meter(tl("الكواليتي · الأسبوع ده", "Quality · this week"), wk.length, qWeek, "", "c2"), meter(tl("الكواليتي · الشهر ده", "Quality · this month"), mo.length, qWeek * 4, "", "c2", true));
       if (!showL) kids.push(g2); else kids.push(g2);
-      const heard = new Set(prog.filter(inWeek).map((r) => nameKey(r.agent)));
+      const heard = new Set(prog.filter((r) => inWeek(r) && !onAccount(r)).map((r) => nameKey(r.agent)));
       const left = agents.filter((a) => !heard.has(nameKey(a)));
       kids.push(h("div", { class: "mt-need" }, h("b", { text: left.length ? tl("لسه متسمعوش في عينة الأسبوع ده:", "Not heard in this week's sample yet:") : "✓ " + tl("كل الإيجنتس اتسمعوا الأسبوع ده", "Every agent heard this week") }),
         ...left.map((a) => h("span", { class: "pill info", dir: "auto", text: a }))));
@@ -4120,7 +4207,7 @@
     const pctCols = new Set([...D.cols.map((_, i) => i + 3), NC + 3, NC + 5]);
     sp.addRow(spHead).eachCell(head); sp.getRow(1).height = 32; sp.columns = spHead.map((_, i) => ({ width: i === 0 ? 30 : 14 }));
     D.agents.forEach((a) => {
-      const mine = (l) => l.filter((r) => nameKey(r.agent) === nameKey(a));
+      const mine = (l) => l.filter((r) => nameKey(r.agent) === nameKey(a) && !onAccount(r));
       const L = mine(D.live), P = mine(D.prog), fin = (l) => avg(l.map((r) => r.final).filter((x) => x !== null && x !== undefined));
       const r = sp.addRow([a, L.length, ...D.cols.map((c) => fin(mine(c.live))), fin(L), P.length, fin(P), L.reduce((x, y) => x + (y.critical || 0), 0), ahtText(ahtOf(L.concat(P)))].map((v) => (v === null || v === undefined ? "-" : v)));
       r.eachCell((c, i) => { if (i === 1) { body(c, WHITE); c.alignment = { horizontal: "left" }; } else body(c, LIGHT, pctCols.has(i) && typeof c.value === "number" ? PCT : undefined); });
@@ -4239,13 +4326,13 @@
   const phoneCell = (r) => (r.phone ? { v: normPhone(r.phone), t: "s" } : ""); // text, so Excel does not show 9.71E+11
   function recordRows(list) {
     const head = ["Evaluation ID", "Call date/time", "Week (call date)", "Counts in weekly target", "Agent", "Evaluator", "Form", "Interaction type", "Purpose", "How heard", "How chosen", "Call tag", "Customer number", "Odoo ref", "Ended on (Odoo stage)", "Odoo tag", "Call duration (AHT, mm:ss)", "Call duration (seconds)",
-      "NC score", "CC accuracy", "EU accuracy", "BC accuracy", "Critical errors", "Final score", "Result", "Missed items", "Strengths", "Areas to improve", "Coaching", "Coached 1-on-1", "Coached at", "Coached by", "Coaching points", "Coaching agreed", "Follow-up of", "Post-coaching result", "KB version", "Evaluation date", "Edited by", "Random pick history"];
+      "NC score", "CC accuracy", "EU accuracy", "BC accuracy", "Critical errors", "Final score", "Result", "Missed items", "Strengths", "Areas to improve", "Coaching", "Coached 1-on-1", "Coached at", "Coached by", "Coaching points", "Coaching agreed", "Follow-up of", "Post-coaching result", "KB version", "Evaluation date", "Edited by", "Random pick history", "Objection result", "Cause outside the agent's control", "Objection proof", "Objection decided by"];
     return [head, ...list.map((r) => [evalIdOf(r), whenText(r), callDay(r) ? callDay(r).slice(0, 7) + " · Week " + mWeekOf(callDay(r)) : "", r.test ? "No" : purposeOf(r) === "live" ? "Team leaders" : purposeOf(r) === "program" ? "Quality" : "No", r.agent || "", r.evaluator || "", F.forms[r.form] ? F.forms[r.form].name : r.form, r.type || "", purposeLabel(r),
       short(t("m_" + (r.method || "recording"))), short(t("sel_" + selectionOf(r))), r.callTag ? short(t("tag_" + r.callTag)) : "", phoneCell(r), r.odooRef || "", r.outcome || "", r.odooTag || "", durSec(r) === null ? "" : mmss(durSec(r)), durSec(r) === null ? "" : { v: durSec(r), t: "n" },
       ...[r.ncScore, r.cc, r.eu, r.bc].map((x) => (x === null || x === undefined ? "" : { v: x, t: "n", z: "0.0%" })), r.critical || 0,
       r.final === null || r.final === undefined ? "" : { v: r.final, t: "n", z: "0.0%" }, r.result || "",
       (r.items || []).filter((i) => i.result === "Not met" || i.result === "Error").map((i) => (i.kind === "NC" ? "N" : "") + i.id + " " + i.text).join(" | "),
-      (r.feedback || {}).strengths || "", (r.feedback || {}).improve || "", (r.feedback || {}).coaching || "", isCoached(r) ? "Yes" : (needsCoaching(r) ? "Pending" : ""), r.coachedAt || "", r.coachedBy || "", (r.coachPoints || []).join(", "), r.coachNote || "", r.followOfId || "", (followUpOf(r) || {}).result ? evalIdOf(followUpOf(r)) + " " + followUpOf(r).result : "", r.kbVersion || "", r.evalDate || "", r.editedBy || "", pickTrail(r)])];
+      (r.feedback || {}).strengths || "", (r.feedback || {}).improve || "", (r.feedback || {}).coaching || "", isCoached(r) ? "Yes" : (needsCoaching(r) ? "Pending" : ""), r.coachedAt || "", r.coachedBy || "", (r.coachPoints || []).join(", "), r.coachNote || "", r.followOfId || "", (followUpOf(r) || {}).result ? evalIdOf(followUpOf(r)) + " " + followUpOf(r).result : "", r.kbVersion || "", r.evalDate || "", r.editedBy || "", pickTrail(r), disputeEn(r.dispute), onAccount(r) ? (DISPUTE_CAUSES[r.dispute.cause] || [])[1] || "" : "", (r.dispute || {}).proof || "", (r.dispute || {}).by || ""])];
   }
   // One column per scorecard item (critical and non-critical), one sheet per form, plus an error-rate summary per item.
   const itemKey = (i) => (i.kind === "NC" ? "N" : "") + i.id;
@@ -4362,7 +4449,7 @@
   // Automatic 30-day New Hire & 365-day Annual Reverification tracker from PASSED Certification date.
   // An agent is only counted as certified once they PASS certification (decision === "Certified", or manual certDates override).
   function agentCertInfo(agent, allRecs, refYmd, formFilter) {
-    const recs = (allRecs || allRecords()).filter((r) => !r.test && !r.sampleRef && r.agent === agent && (countsOnAgent(r) || ["certcall", "roleplay"].includes(purposeOf(r))) && selectionOf(r) === "random");
+    const recs = (allRecs || allRecords()).filter((r) => !r.test && !r.sampleRef && r.agent === agent && !onAccount(r) && (countsOnAgent(r) || ["certcall", "roleplay"].includes(purposeOf(r))) && selectionOf(r) === "random");
     const forms = formFilter ? [formFilter] : Object.keys(F.forms);
     let autoDate = "";
     forms.forEach((f) => {
@@ -4459,8 +4546,8 @@
       box.append(h("label", {}, t(label), i));
     });
     const from = $("#ctFrom").value, to = $("#ctTo").value, mode = ($("#ctMode") && $("#ctMode").value) || "initial";
-    const allForm = allRecords().filter((r) => r.form === sel.value && !r.sampleRef && !r.test && (countsOnAgent(r) || ["certcall", "roleplay"].includes(purposeOf(r))) && selectionOf(r) === "random" && r.agent);
-    const inWin = allRecords().filter((r) => r.form === sel.value && !r.sampleRef && !r.test && (countsOnAgent(r) || ["certcall", "roleplay"].includes(purposeOf(r))) && selectionOf(r) === "random" && r.agent &&
+    const allForm = allRecords().filter((r) => r.form === sel.value && !r.sampleRef && !r.test && !onAccount(r) && (countsOnAgent(r) || ["certcall", "roleplay"].includes(purposeOf(r))) && selectionOf(r) === "random" && r.agent);
+    const inWin = allRecords().filter((r) => r.form === sel.value && !r.sampleRef && !r.test && !onAccount(r) && (countsOnAgent(r) || ["certcall", "roleplay"].includes(purposeOf(r))) && selectionOf(r) === "random" && r.agent &&
       (!from || callDay(r) >= from) && (!to || callDay(r) <= to));
     const recs = inWin.filter((r) => !r.rolePlay), rpAll = inWin.filter((r) => r.rolePlay);
     const names = [...new Set([...inWin.map((r) => r.agent), ...roster.agents])].sort((a, b) => a.localeCompare(b));

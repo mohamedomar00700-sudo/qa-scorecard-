@@ -586,3 +586,10 @@ td.mom-c.low { background: var(--bad-soft); }
   td.heat.h2 { background: #4a2f1c; color: var(--text); }
   td.heat.h3 { background: #452324; color: #ffb4ab; }
 }
+
+/* objection result */
+.pill.acct { background: #ece6fb; color: #5b3aa8; }
+@media (prefers-color-scheme: dark) { .pill.acct { background: #2c2347; color: #c3affa; } }
+.dsp-opt { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+.dsp-opt:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.dsp-opt .meta { display: block; }
