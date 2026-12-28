@@ -20,7 +20,7 @@ const COLUMNS = ['Saved at', 'ID', 'Form', 'Agent', 'Evaluator', 'Evaluation dat
   'NC score', 'CC accuracy', 'EU accuracy', 'BC accuracy', 'Critical errors', 'Final score', 'Result',
   'Missed items', 'Strengths', 'Areas to improve', 'Coaching', 'Record (JSON)', 'Purpose', 'Test', 'Customer phone', 'Edited at', 'Edited by', 'Emailed to agent'];
 // Bumped with every change the page depends on; the page warns when the deployed script is older.
-const SCRIPT_BUILD = '2026-12-27.1';
+const SCRIPT_BUILD = '2026-12-28.1';
 const DELETED_NAME = 'Deleted';
 const KB_NAME = 'KB Log';
 const KB_COLUMNS = ['No', 'Logged at', 'Effective from', 'Type', 'What changed', 'Logged by'];
@@ -526,7 +526,9 @@ function resultMailHtml_(r, o) {
   const c = MAIL_, its = r.items || [], fb = r.feedback || {};
   const score = Math.max(0, Math.min(1, Number(r.final) || 0)), pctTxt = pct_(r.final);
   // Look of the result: Wow / Program (not counted) / Extra target / passed / failed.
-  const look = o.isWow ? { accent: c.amber, bg: c.amberBg, pill: '🌟 WOW CALL', head: 'Outstanding call!', msg: 'This call was selected as a "Wow call" and a standout example for the training library. Proud of your great work 👏' }
+  const eng = onAccount_(r) && r.dispute.cause === 'english';
+  const look = eng ? { accent: c.gray, bg: c.grayBg, pill: 'NOT COUNTED', head: 'English call: thank you for the support', msg: 'English calls are not part of the role you were hired for, so this call does not count in your score and needs no coaching session. The notes are for your information only.' }
+    : o.isWow ? { accent: c.amber, bg: c.amberBg, pill: '🌟 WOW CALL', head: 'Outstanding call!', msg: 'This call was selected as a "Wow call" and a standout example for the training library. Proud of your great work 👏' }
     : o.prog ? { accent: c.gray, bg: c.grayBg, pill: 'NOT COUNTED', head: 'Program quality sample', msg: 'This call was heard in Quality\'s sample for the whole account. The result is for your information and learning only and does not count in your score.' }
     : o.tlnc ? { accent: c.gray, bg: c.grayBg, pill: 'NOT COUNTED', head: 'Team leader evaluation', msg: 'This is your team leader\'s evaluation for coaching and follow-up. It does not count in your score.' }
     : o.coaching ? { accent: c.blue, bg: c.blueBg, pill: 'NOT COUNTED', head: 'Extra target', msg: 'This is an extra evaluation for learning and does not count in your score.' }
@@ -892,7 +894,7 @@ function queueMail_(kind, r) {
 //   rejected = the objection wasn't accepted, everything stays as it was.
 // Evaluations saved before DISPUTE_FROM can only be decided while they are failed and not coached yet.
 const DISPUTE_FROM = '2026-12-27';
-const DISPUTE_CAUSES = { leader: 'Wrong answer from a team leader / support', kb: 'Knowledge base wrong or outdated', update: 'Update or training that did not reach the agent', system: 'System problem', other: 'Other' };
+const DISPUTE_CAUSES = { leader: 'Wrong answer from a team leader / support / mentor', kb: 'Knowledge base wrong, outdated or missing it', update: 'Update that did not reach the agent', untrained: 'Agent was never trained on it', english: 'English call (agent not hired for English)', system: 'System problem', other: 'Other' };
 const DISPUTE_COL = COLUMNS.length + 1; // 'Objection result', after the email note, so nothing else moves
 function disputeText_(d) {
   if (!d) return '';
@@ -903,13 +905,21 @@ function disputeCell_(sh, row, d) {
   if (!sh.getRange(1, DISPUTE_COL).getValue()) sh.getRange(1, DISPUTE_COL).setValue('Objection result').setFontWeight('bold');
   sh.getRange(row, DISPUTE_COL).setValue(disputeText_(d));
 }
+// Who gave the wrong answer is private: kept in the script properties, never in the sheet or the evaluation itself, and sent
+// only to Quality and the owner (doGet). Never in an email, a report or the leaders' view.
+function sourceSet_(id, name) {
+  const P = PropertiesService.getScriptProperties(), k = 'dspSrc_' + id;
+  if (name) P.setProperty(k, name); else P.deleteProperty(k);
+}
+function disputeRole_(me, ro) { return !!(me.owner || (me.name && (ro || readRoster_()).quality.some(function (q) { return nameKey_(q) === nameKey_(me.name); }))); }
 function setDispute_(id, d, me) {
-  const isQ = readRoster_().quality.some(function (q) { return nameKey_(q) === nameKey_(me.name); });
-  if (!me.owner && !isQ) return { ok: false, error: 'dispute_not_allowed' };
+  if (!disputeRole_(me)) return { ok: false, error: 'dispute_not_allowed' };
   d = d || {};
   const txt = function (v, n) { return String(v || '').trim().slice(0, n); };
   if (['account', 'fixed', 'rejected'].indexOf(d.result) === -1) return { ok: false, error: 'Bad decision' };
-  if (d.result === 'account' && (!DISPUTE_CAUSES[d.cause] || !txt(d.proof, 500) || !d.noOther)) return { ok: false, error: 'dispute_need' };
+  if (d.result === 'account' && (!DISPUTE_CAUSES[d.cause] || (d.cause !== 'english' && !txt(d.proof, 500)) || !d.noOther)) return { ok: false, error: 'dispute_need' };
+  const who = d.result === 'account' && d.cause === 'leader' ? txt(d.who, 80) : '';
+  if (who && !d.heard) return { ok: false, error: 'dispute_heard' };
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   let r, prev;
@@ -923,7 +933,7 @@ function setDispute_(id, d, me) {
     const isNew = Utilities.formatDate(saved, Session.getScriptTimeZone(), 'yyyy-MM-dd') >= DISPUTE_FROM;
     if (!prev && !isNew && !(r.result === 'Fail' && !wasCoached_(r))) return { ok: false, error: 'dispute_closed' };
     const now = new Date().toISOString();
-    r.dispute = { result: d.result, cause: d.result === 'account' ? d.cause : '', proof: txt(d.proof, 500), correct: d.result === 'account' ? txt(d.correct, 1000) : '', by: me.name || 'owner', at: now };
+    r.dispute = { result: d.result, cause: d.result === 'account' ? d.cause : '', ref: d.result === 'account' && ['leader', 'english'].indexOf(d.cause) === -1 ? txt(d.ref, 200) : '', proof: txt(d.proof, 500), correct: d.result === 'account' ? txt(d.correct, 1000) : '', by: me.name || 'owner', at: now };
     if (prev) r.dispute.log = (prev.log || []).concat([{ result: prev.result, cause: prev.cause || '', by: prev.by, at: prev.at }]).slice(-10);
     r.editedAt = now; r.editedBy = r.dispute.by;
     const vals = row_(r, savedAt);
@@ -931,6 +941,7 @@ function setDispute_(id, d, me) {
     sh.getRange(at, 1, 1, COLUMNS.length).setValues([vals]);
     format_(sh, at);
     disputeCell_(sh, at, r.dispute);
+    sourceSet_(id, who);
   } finally {
     lock.releaseLock();
   }
@@ -945,6 +956,7 @@ function setDispute_(id, d, me) {
     if (!m.to) emailNote = 'no_email';
     else try { MailApp.sendEmail(m); emailed = true; } catch (err) { emailNote = String(err).slice(0, 200); }
   }
+  if (who) r.dispute.who = who; // only in this answer to Quality / the owner
   return { ok: true, record: r, emailed: emailed, emailNote: emailNote };
 }
 function wasCoached_(r) { return !!(r.coached || r.coachedAt || (r.feedback && r.feedback.coached)); }
@@ -953,7 +965,10 @@ function disputeMail_(r, ro) {
   const to = ro.emails[r.agent] || '', when = String(r.interactionDate || '').replace('T', ' ');
   let inner = '<div>Hi <b>' + esc_(r.agent) + '</b>,</div>' +
     '<div>Quality reviewed evaluation <b dir="ltr">' + esc_(evalId_(r)) + '</b>' + (when ? ' (<span dir="ltr">' + esc_(when) + '</span>)' : '') + '. This is the decision:</div>';
-  if (acc) {
+  if (acc && d.cause === 'english') {
+    inner += mailNote_(c.greenBg, c.green, c.green, '✅ Not counted in your score', 'This was an English call, and English calls are not part of the role you were hired for. It does not count in your score or in the repeated-failure stages, and it needs no coaching session. Thank you for supporting the customer 👏');
+    if (d.correct) inner += mailSection_('The correct information', mailNote_(c.blueBg, c.blue, c.blue, '', enHtml_(d.correct)));
+  } else if (acc) {
     inner += mailNote_(c.greenBg, c.green, c.green, '✅ Not counted in your score', 'The error came from something outside your control, so this call does not count in your score or in the repeated-failure stages, and it needs no coaching session. It stays recorded on the account so the cause gets fixed.') +
       mailSection_('Cause', '<div>' + esc_(DISPUTE_CAUSES[d.cause] || '') + '</div>');
     if (d.correct) inner += mailSection_('The correct information', mailNote_(c.blueBg, c.blue, c.blue, '', enHtml_(d.correct)));
@@ -1464,6 +1479,9 @@ function doPost(e) {
     const r = body.record;
     if (!r || !r.id || !Array.isArray(r.items)) return reply_({ ok: false, error: 'Bad record' });
     delete r.dispute;
+    // An English call ticked by Quality / the owner while scoring: on the account only from the start (no fail email, no queue email).
+    if (r.engCall && !r.test && ['live', 'program'].indexOf(r.purpose || 'live') !== -1 && disputeRole_(me)) r.dispute = { result: 'account', cause: 'english', ref: '', proof: '', correct: '', by: me.name || 'owner', at: new Date().toISOString() };
+    delete r.engCall;
     if (!me.owner) r.evaluator = me.name; // a signed-in evaluator always saves under their own name
     const fixedFrom = r.purpose || 'live';
     if (config_().mailSend === 'manual' && (!r.mailMode || r.mailMode === 'auto')) r.mailMode = 'outlook'; // a device that hasn't seen the switch to manual yet
@@ -1486,6 +1504,7 @@ function doPost(e) {
       sh.appendRow(row_(r, new Date()));
       if (r.callId && !r.test) markPick_(r.callId, evalId_(r));
       format_(sh, sh.getLastRow());
+      if (r.dispute) disputeCell_(sh, sh.getLastRow(), r.dispute);
       syncItems_(r, new Date());
     } finally {
       lock.releaseLock();
@@ -1493,8 +1512,8 @@ function doPost(e) {
     ensureMailTriggers_();
     const note = emailAgent_(r);
     if (note) { const at = findRow_(sh, r.id); if (at !== -1) sh.getRange(at, COLUMNS.length).setValue(note); }
-    if (r.result === 'Fail') queueMail_('off', r);
-    return reply_({ ok: true, emailed: note && note.indexOf('Not sent') !== 0 ? true : false, emailNote: note, mailMode: r.mailMode || 'auto', purpose: (r.purpose || 'live') !== fixedFrom ? r.purpose : undefined });
+    if (r.result === 'Fail' && !onAccount_(r)) queueMail_('off', r);
+    return reply_({ ok: true, dispute: r.dispute, emailed: note && note.indexOf('Not sent') !== 0 ? true : false, emailNote: note, mailMode: r.mailMode || 'auto', purpose: (r.purpose || 'live') !== fixedFrom ? r.purpose : undefined });
   } catch (err) {
     return reply_({ ok: false, error: String(err) });
   }
@@ -1595,7 +1614,7 @@ function doGet(e) {
   const savedAt = since ? sh.getRange(2, 1, n, 1).getValues().flat() : [];
   const editCol = COLUMNS.indexOf('Edited at') + 1;
   const editedAt = since && sh.getLastColumn() >= editCol ? sh.getRange(2, editCol, n, 1).getValues().flat() : [];
-  const records = [], ro = readRoster_(), gClosed = gaugeClosed_(), manualTeam = config_().mailSend === 'manual';
+  const records = [], ro = readRoster_(), gClosed = gaugeClosed_(), manualTeam = config_().mailSend === 'manual', src = disputeRole_(me, ro) ? PropertiesService.getScriptProperties().getProperties() : null;
   const mailNotes = sh.getLastColumn() >= COLUMNS.length ? sh.getRange(2, COLUMNS.length, n, 1).getValues().flat() : [];
   json.forEach(function (s, i) {
     if (since) {
@@ -1610,6 +1629,7 @@ function doGet(e) {
       r.mailQueued = /^Not sent/.test(note);
       r.mailAutoSent = /→/.test(note);
       if (manualTeam && !r.mailAutoSent && (!r.mailMode || r.mailMode === 'auto')) r.mailMode = 'outlook';
+      if (r.dispute) { delete r.dispute.who; if (src && src['dspSrc_' + r.id]) r.dispute.who = src['dspSrc_' + r.id]; }
       records.push(r);
     } catch (err) {}
   });

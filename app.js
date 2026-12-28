@@ -201,6 +201,7 @@
       const server = { agents: j.agents, evaluators: j.evaluators || [], owners: j.owners || [], quality: j.quality || roster.quality || [], ops: j.ops || roster.ops || [], emails: j.emails || {}, daysOff: j.daysOff || roster.daysOff || {}, certDates: j.certDates || roster.certDates || {}, certStatus: j.certStatus || roster.certStatus || {}, evalEmails: j.evalEmails || roster.evalEmails || {}, aliases: j.aliases || roster.aliases || {} };
       if (j.config) { teamCfg = Object.assign(teamCfg, j.config); store("qa_team_cfg", teamCfg); }
       // The page and the Apps Script must be from the same update; an older script silently breaks emails and counts.
+      if (j.build) scriptBuild = j.build;
       if (j.build && j.build < NEED_BUILD && !loadFromSheet.warned) { loadFromSheet.warned = true; toast("err", t(isOwner() ? "old_script_owner" : "old_script")); }
       if (j.me && signedIn() && (j.me.name !== settings.who || !!j.me.owner !== !!settings.owner)) {
         settings.who = j.me.name; settings.owner = !!j.me.owner; settings.evaluator = j.me.name; store(LS_SETTINGS, settings);
@@ -803,7 +804,7 @@
     const cb = h("input", { type: "checkbox", id: "hd_test" });
     cb.checked = !!hd.test;
     cb.addEventListener("change", () => { hd.test = cb.checked; hd.sampleRef = ""; saveDraft(); renderHeader(); });
-    const out = [h("label", {}, t("h_purpose"), sel), hd.purpose === "gauge" ? null : h("label", { class: "check hd-check" }, cb, t("h_test"))].filter(Boolean);
+    const out = [h("label", {}, t("h_purpose"), sel), hd.purpose === "gauge" ? null : h("label", { class: "check hd-check" }, cb, t("h_test")), engCallTick(hd)].filter(Boolean);
     if (hd.purpose === "calibration") {
       const groups = [...sampleRefs().values()].filter((g) => g.form === current.form && /^TEST-/.test(g.ref) === !!hd.test)
         .sort((x, y) => sampleStart(y).localeCompare(sampleStart(x)) || y.ref.localeCompare(x.ref));
@@ -1243,8 +1244,8 @@
     if (rec.purpose === "gauge") return saveGauge(rec, msg);
     // "Test" hides an evaluation everywhere; people have ticked it on real certifications, so ask once more.
     if (rec.test && !confirm(t("test_confirm"))) return;
-    const edit = current.edit;
-    if (edit) { const o = allRecords().find((x) => x.id === edit.id); if (o && o.dispute) rec.dispute = o.dispute; }
+    const edit = current.edit, editWho = edit ? ((allRecords().find((x) => x.id === edit.id) || {}).dispute || {}).who : "";
+    if (edit) { const o = allRecords().find((x) => x.id === edit.id); if (o && o.dispute) { rec.dispute = Object.assign({}, o.dispute); delete rec.dispute.who; } }
     if (edit) Object.assign(rec, { id: edit.id, savedAt: edit.savedAt, editedAt: new Date().toISOString(), editedBy: settings.evaluator || rec.evaluator });
     else {
       const mine = sameEvaluatorDup(rec);
@@ -1267,7 +1268,7 @@
       try {
         const how = edit ? await apiPost({ action: "updateRecord", record: rec }) : await postRecord(rec);
         markSynced(rec.id);
-        if (edit && (apiPost.last || {}).dispute) { rec.dispute = apiPost.last.dispute; loaded.set(rec.id, rec); }
+        if ((apiPost.last || {}).dispute) { rec.dispute = Object.assign({}, apiPost.last.dispute, editWho ? { who: editWho } : {}); delete rec.engCall; loaded.set(rec.id, rec); }
         // The server refused it as a double save of an evaluation it already has: keep only that one.
         const dupOf = !edit && (apiPost.last || {}).duplicateOf;
         if (dupOf) {
@@ -1393,7 +1394,7 @@
       renderDupWarn();
     }, 800);
   }
-  const NEED_BUILD = "2026-12-27.1";
+  const NEED_BUILD = "2026-12-28.1";
   async function loadFromSheet() {
     const say = (t) => $$(".loadInfo").forEach((i) => (i.textContent = t));
     if (!connected()) { say(t("not_connected_load")); return; }
@@ -1674,8 +1675,8 @@
   // account = a proven cause outside the agent's control: the call stays in the account's numbers and leaves the agent's score,
   // repeated-failure ladder and coaching list. fixed = the evaluation was wrong and gets corrected. rejected = nothing changes.
   const DISPUTE_FROM = "2026-12-27";
-  const DISPUTE_CAUSES = { leader: ["ليدر أو سبورت جاوب غلط", "Wrong answer from a team leader / support"], kb: ["النولدج بيز غلط أو قديمة", "Knowledge base wrong or outdated"],
-    update: ["تحديث أو تدريب موصلش للإيجنت", "Update or training that didn't reach the agent"], system: ["مشكلة سيستم", "System problem"], other: ["سبب تاني", "Other"] };
+  const DISPUTE_CAUSES = { leader: ["ليدر أو سبورت أو مينتور جاوب غلط", "Wrong answer from a team leader / support / mentor"], kb: ["النولدج بيز غلط أو قديمة أو ناقصة", "Knowledge base wrong, outdated or missing it"],
+    update: ["تحديث موصلش للإيجنت", "Update that didn't reach the agent"], untrained: ["الإيجنت متدربش عليها أصلًا", "Agent was never trained on it"], english: ["إنجلش كول (الإيجنت مش متعيّن عليها)", "English call (agent not hired for English)"], system: ["مشكلة سيستم", "System problem"], other: ["سبب تاني", "Other"] };
   function onAccount(r) { return !!(r && r.dispute && r.dispute.result === "account"); }
   const causeName = (k) => (DISPUTE_CAUSES[k] ? tl(...DISPUTE_CAUSES[k]) : k || "–");
   const disputeEn = (d) => (!d ? "" : d.result === "account" ? "Account only (not on the agent)" : d.result === "fixed" ? "Evaluation was wrong" + (d.fixedAt ? " (corrected)" : " (to be corrected)") : "Objection rejected (counts)");
@@ -1685,9 +1686,48 @@
   function disputeBadge(r) {
     const d = r.dispute; if (!d) return null;
     const tip = [d.proof, d.by, dtText(d.at)].filter(Boolean).join(" · ");
-    if (d.result === "account") return h("div", { title: tip }, h("span", { class: "pill acct", text: tl("🏢 على الأكاونت بس", "🏢 Account only") }), h("div", { class: "meta", text: causeName(d.cause) }));
+    if (d.result === "account") return h("div", { title: tip }, h("span", { class: "pill acct", text: tl("🏢 على الأكاونت بس", "🏢 Account only") }), h("div", { class: "meta", text: causeName(d.cause) + (d.ref ? ": " + d.ref : "") }));
     if (d.result === "fixed") return h("div", { class: "meta " + (d.fixedAt ? "ok-txt" : "warn"), title: tip, text: d.fixedAt ? tl("✏️ اتعدّل بعد الاعتراض", "✏️ Corrected after an objection") : tl("✏️ التقييم غلط، مستني التعديل", "✏️ Evaluation was wrong, waiting for the correction") });
     return h("div", { class: "meta", title: tip, text: tl("⚖️ الاعتراض اترفض", "⚖️ Objection rejected") });
+  }
+  let scriptBuild = ""; // the deployed Code.gs, from the last sheet load
+  const sourceRole = () => isOwner() || isQualityName(settings.who);
+  // Quality / the owner tick this while scoring, so an English call goes to the account only from the start.
+  function engCallTick(hd) {
+    if (current.edit || !["live", "program"].includes(purposeOf(hd)) || !connected() || !sourceRole() || scriptBuild < "2026-12-28.1") { delete hd.engCall; return null; }
+    const cb = h("input", { type: "checkbox", id: "hd_eng" }); cb.checked = !!hd.engCall;
+    cb.onchange = () => { if (cb.checked) hd.engCall = true; else delete hd.engCall; saveDraft(); };
+    return h("label", { class: "check hd-check" }, cb, tl("إنجلش كول والإيجنت مش متعيّن عليها: على الأكاونت بس (ومفيش غلطة ملهاش علاقة باللغة)", "English call and the agent isn't hired for it: account only (and no error unrelated to the language)"));
+  }
+  // The rule in short, so every evaluator decides the same way (Mohamed, 2026-12-28).
+  function disputeGuide() {
+    const ac = tl("الأكاونت بس", "Account only"), both = tl("الإيجنت والأكاونت", "Agent + account");
+    const rows = [
+      [tl("سأل ليدر أو سبورت أو كواليتي أو مدرب أو المينتور بتاعه وجاوبه غلط", "Asked a leader, support, Quality, a trainer or their mentor and got a wrong answer"), ac, ac],
+      [tl("سأل زميل عادي، حتى لو قديم", "Asked an ordinary colleague, even a senior one"), both, ac + tl(" أول مرة، مع تنبيه يسأل الليدر", " the first time, with a reminder to ask the leader")],
+      [tl("مسألش حد وجاوب من دماغه", "Asked nobody and guessed"), both, both],
+      [tl("النولدج بيز نفسها غلط أو قديمة", "The knowledge base itself was wrong or outdated"), ac, "–"],
+      [tl("إنجلش كول والإيجنت مش متعيّن عليها", "English call and the agent isn't hired for it"), ac, ac]];
+    return h("details", { class: "dsp-guide" }, h("summary", { text: tl("📖 دليل سريع: تتحسب على مين؟", "📖 Quick guide: who does it count on?") }),
+      h("table", {}, h("tr", {}, [tl("الحالة", "Case"), tl("المعلومة متاحة أو اتدرب عليها", "Info available or trained"), tl("مش متاحة ومتدربش", "Not available, not trained")].map((x) => h("th", { text: x }))), rows.map((r) => h("tr", {}, r.map((x) => h("td", { text: x }))))),
+      h("div", { class: "meta", text: tl("حتى لو سأل، تتحسب عليه لو:", "Even if they asked, it counts on the agent when:") }),
+      h("ul", {}, [tl("مفيش إثبات إنه سأل قبل ما يجاوب العميل", "there is no proof they asked before answering the customer"), tl("وصّل السؤال غلط أو ناقص، أو قال للعميل حاجة تانية", "they passed the question on wrong or incomplete, or told the customer something else"),
+        tl("اتبعتله التصحيح قبل كده وكرر نفس الغلطة", "they already got the correction and repeated the error"), tl("خط أحمر اتدرب عليه: نصيحة طبية، حمل، بيانات عميل (تتراجع حالة بحالة)", "a red line they were trained on: medical advice, pregnancy, customer data (reviewed case by case)"),
+        tl("في الإنجلش كول: قفل في وش العميل، أسلوب وحش، أو طلّع بيانات عميل", "on an English call: hanging up, rudeness or sharing customer data")].map((x) => h("li", { text: x }))));
+  }
+  // Private list for Quality and the owner: who gave the wrong answer, to fix it one to one. Not in the reports, Excel or print.
+  function renderSources() {
+    const box = $("#coSrc"); if (!box) return;
+    box.innerHTML = "";
+    const by = new Map(), mon = today().slice(0, 7);
+    if (sourceRole()) allRecords().filter((r) => !r.test && onAccount(r) && r.dispute.who).forEach((r) => { const k = nameKey(r.dispute.who), o = by.get(k) || { n: r.dispute.who, l: [] }; o.l.push(r); by.set(k, o); });
+    box.hidden = !by.size; if (!by.size) return;
+    const inMon = (o) => o.l.filter((r) => callDay(r).slice(0, 7) === mon).length;
+    box.append(h("h2", { text: tl("🔒 إجابات غلط وصلت للإيجنتس (سري)", "🔒 Wrong answers given to agents (private)") }),
+      h("p", { class: "hint", text: tl("بيظهر للكواليتي والأونر بس، ومبيدخلش في التقارير ولا الإكسل ولا الإيميلات. الهدف نصلّح المعلومة: أول مرة تنبيه ودّي، ومرتين في نفس الشهر جلسة فردية مع مديره.", "Only Quality and the owner see this; it is not in the reports, Excel or emails. The aim is to fix the information: a friendly note the first time, a one-to-one with their manager at two in the same month.") }),
+      h("div", { class: "table-wrap" }, h("table", {}, h("tr", {}, [tl("الاسم", "Name"), tl("الشهر ده", "This month"), tl("الإجمالي", "Total"), tl("الخطوة", "Next step"), tl("التقييمات", "Evaluations")].map((x) => h("th", { text: x }))),
+        [...by.values()].sort((a, b) => inMon(b) - inMon(a) || b.l.length - a.l.length).map((o) => h("tr", {}, h("td", { text: o.n }), h("td", { text: String(inMon(o)) }), h("td", { text: String(o.l.length) }),
+          h("td", { text: inMon(o) >= 2 ? tl("جلسة فردية مع مديره", "One-to-one with their manager") : inMon(o) ? tl("تنبيه ودّي بالمعلومة الصح", "Friendly note with the correct information") : "–" }), h("td", { dir: "ltr", text: o.l.map(evalIdOf).join(", ") }))))));
   }
   function openDispute(r) {
     const d = r.dispute || {}, missed = (r.items || []).filter(isMiss);
@@ -1696,10 +1736,14 @@
     const cause = h("select", {}, h("option", { value: "", text: "–" }), ...Object.keys(DISPUTE_CAUSES).map((k) => h("option", { value: k, text: causeName(k) }))); cause.value = d.cause || "";
     const proof = h("input", { type: "text", maxlength: 500, value: d.proof || "" }), proofLb = h("span", {});
     const correct = h("textarea", { rows: 2, maxlength: 1000 }); correct.value = d.correct || "";
+    const who = h("input", { type: "text", maxlength: 80, value: d.who || "", list: "dspWho", autocomplete: "off" }), heard = h("input", { type: "checkbox" }); heard.checked = !!d.who;
+    const whoLb = h("label", {}, tl("🔒 مين جاوب غلط (اختياري، بيظهر للكواليتي والأونر بس)", "🔒 Who gave the wrong answer (optional, only Quality and the owner see it)"), who, h("datalist", { id: "dspWho" }, [...new Set([...(roster.ops || []), ...(roster.evaluators || []), ...(roster.owners || [])])].map((n) => h("option", { value: n }))));
+    const heardLb = h("label", { class: "check" }, heard, tl("الشخص ده اتسأل وقال رأيه قبل ما اسمه يتسجل", "This person was asked for their side before the name is recorded"));
+    const ref = h("input", { type: "text", maxlength: 200, value: d.ref || "" }), refLb = h("span", {}), refBox = h("label", {}, refLb, ref);
     const noOther = h("input", { type: "checkbox" }); noOther.checked = d.result === "account";
     const mail = h("input", { type: "checkbox" }), msg = h("div", { class: "msg" });
     const causeLb = h("label", {}, tl("السبب", "Cause"), cause), correctLb = h("label", {}, tl("المعلومة الصح (بتتبعت للإيجنت)", "The correct information (sent to the agent)"), correct);
-    const otherLb = h("label", { class: "check" }, noOther, tl("راجعت المكالمة ومفيهاش غلطة تانية من الإيجنت تسقّطها لوحدها", "I checked the call: no other error by the agent fails it on its own"));
+    const otherTx = h("span", {}), otherLb = h("label", { class: "check" }, noOther, otherTx);
     const mailLb = h("label", { class: "check" }, mail, tl("ابعت القرار للإيجنت على الإيميل", "Email the decision to the agent"));
     const proofBox = h("label", {}, proofLb, proof);
     const fixNote = h("p", { class: "hint", text: canChange(r) ? tl("بعد الحفظ التقييم هيفتح علشان تعدّله، ولما تحفظ التعديل الإيجنت بيوصله إيميل بالنتيجة الجديدة.", "After saving, the evaluation opens for you to correct; once the correction is saved the agent gets the new result by email.") : tl("بعد الحفظ بلّغ " + (r.evaluator || "المقيّم") + " يعدّل التقييم.", "After saving, ask " + (r.evaluator || "the evaluator") + " to correct the evaluation.") });
@@ -1713,28 +1757,33 @@
       h("div", { class: "meta", dir: "auto", text: [evalIdOf(r), whenText(r), pct(r.final) + " " + (r.result === "Fail" ? "✗" : "✓")].join(" · ") }),
       !r.dispute && hrs !== null && hrs > 48 ? h("p", { class: "hint", text: tl("⏱ عدّى أكتر من 48 ساعة على التقييم (مدة الاعتراض). تقدر تكمّل لو الاعتراض اتقدّم في وقته.", "⏱ More than 48 hours since the evaluation (the objection window). Go on if the objection was raised in time.") }) : null,
       missed.length ? h("details", { open: missed.length <= 4 ? "" : null }, h("summary", { text: tl("الأخطاء في المكالمة", "Errors in this call") + " (" + missed.length + ")" }), h("ul", {}, missed.map((i) => h("li", { text: (i.kind === "NC" ? "" : "[" + i.kind + "] ") + i.text + (i.comment ? " — " + i.comment : "") })))) : null,
-      ...opts, causeLb, proofBox, correctLb, otherLb, fixNote, mailLb, msg,
+      disputeGuide(), ...opts, causeLb, refBox, proofBox, whoLb, heardLb, correctLb, otherLb, fixNote, mailLb, msg,
       h("div", { class: "row" }, save, h("button", { type: "button", class: "ghost", text: t("cancel"), onclick: close }))));
     function sync(e) {
-      const v = val(), acc = v === "account";
+      const v = val(), acc = v === "account", c = cause.value, eng = c === "english", show = (x, on) => (x.style.display = on ? "" : "none");
+      show(whoLb, acc && c === "leader"); show(heardLb, acc && c === "leader" && who.value.trim()); show(refBox, acc && ["kb", "update", "untrained", "system", "other"].includes(c));
+      refLb.textContent = c === "kb" ? tl("اسم الصفحة في النولدج بيز (اختياري)", "Knowledge base page (optional)") : c === "system" ? tl("المشكلة إيه (اختياري)", "Which problem (optional)") : tl("الموضوع (اختياري)", "Topic (optional)");
+      otherTx.textContent = eng ? tl("راجعت المكالمة ومفيهاش غلطة ملهاش علاقة باللغة (قفل في وش العميل، أسلوب، بيانات عميل)", "I checked the call: no error unrelated to the language (hanging up, rudeness, customer data)") : tl("راجعت المكالمة ومفيهاش غلطة تانية من الإيجنت تسقّطها لوحدها", "I checked the call: no other error by the agent fails it on its own");
       [causeLb, correctLb, otherLb].forEach((x) => (x.style.display = acc ? "" : "none"));
       proofBox.style.display = v ? "" : "none"; fixNote.style.display = v === "fixed" ? "" : "none"; mailLb.style.display = v && v !== "fixed" ? "" : "none";
-      proofLb.textContent = acc ? tl("الإثبات (رسالة، تيكت، نسخة الصفحة وقتها…)", "Proof (message, ticket, the page at that time…)") : v === "fixed" ? tl("إيه اللي كان غلط (اختياري)", "What was wrong (optional)") : tl("سبب الرفض (اختياري)", "Reason (optional)");
-      if (e) mail.checked = acc;
+      proofLb.textContent = acc ? (eng ? tl("ملاحظة (اختياري)", "Note (optional)") : tl("الإثبات من غير أسماء (رسالة، تيكت، نسخة الصفحة وقتها…)", "Proof, without names (message, ticket, the page at that time…)")) : v === "fixed" ? tl("إيه اللي كان غلط (اختياري)", "What was wrong (optional)") : tl("سبب الرفض (اختياري)", "Reason (optional)");
+      if (e && e.target.name === "dsp") mail.checked = acc;
     }
+    cause.onchange = sync; who.oninput = sync;
     sync();
     save.onclick = async () => {
       const v = val(), bad = (m) => { msg.className = "msg err"; msg.textContent = m; };
       if (!v) return bad(tl("اختار القرار الأول.", "Pick the decision first."));
-      if (v === "account" && (!cause.value || !proof.value.trim())) return bad(tl("اختار السبب واكتب الإثبات.", "Pick the cause and write the proof."));
+      if (v === "account" && (!cause.value || (cause.value !== "english" && !proof.value.trim()))) return bad(tl("اختار السبب واكتب الإثبات.", "Pick the cause and write the proof."));
       if (v === "account" && !noOther.checked) return bad(tl("لو فيه غلطة تانية من الإيجنت تسقّط المكالمة، تفضل محسوبة عليه. لو مفيش، علّم على المراجعة.", "If another error by the agent fails the call, it still counts. If there is none, tick the check."));
+      if (v === "account" && cause.value === "leader" && who.value.trim() && !heard.checked) return bad(t("dispute_heard"));
       save.disabled = true; msg.className = "msg"; msg.textContent = t("saving");
       try {
-        const j = await apiPostJson({ action: "setDispute", id: r.id, dispute: { result: v, cause: cause.value, proof: proof.value.trim(), correct: correct.value.trim(), noOther: noOther.checked, mail: mail.checked && mailMode() === "auto" } });
+        const j = await apiPostJson({ action: "setDispute", id: r.id, dispute: { result: v, cause: cause.value, ref: ref.value.trim(), who: who.value.trim(), heard: heard.checked, proof: proof.value.trim(), correct: correct.value.trim(), noOther: noOther.checked, mail: mail.checked && mailMode() === "auto" } });
         const rec = Object.assign({}, r, { dispute: j.record.dispute, editedAt: j.record.editedAt, editedBy: j.record.editedBy });
         loaded.set(rec.id, rec);
         const local = store(LS_EVALS) || [];
-        if (local.some((x) => x.id === rec.id)) store(LS_EVALS, local.map((x) => (x.id === rec.id ? rec : x)));
+        if (local.some((x) => x.id === rec.id)) store(LS_EVALS, local.map((x) => (x.id === rec.id ? Object.assign({}, rec, { dispute: Object.assign({}, rec.dispute, { who: undefined }) }) : x))); // the private name isn't kept on the device
         close(); refreshViews();
         if (v === "fixed") { toast("ok", "✓ " + tl("اتحفظ. ", "Saved. ") + fixNote.textContent); if (canChange(rec)) openRecord(rec); return; }
         if (mail.checked && mailMode() !== "auto") { await openDesigned(rec, "disputeMail"); return; }
@@ -3092,7 +3141,7 @@
   }
   function renderCoachingView() {
     const out = $("#coOut"); if (!out) return;
-    renderRepeatFailure();
+    renderRepeatFailure(); renderSources();
     const all = allRecords().filter((r) => !r.test);
     const days = $("#coPeriod").value === "all" ? 0 : Number($("#coPeriod").value) || 30, since = days ? addDays(today(), -days) : "";
     const failed = all.filter((r) => needsCoaching(r) && String(failStart(r)).slice(0, 10) >= since);
@@ -3818,7 +3867,7 @@
       out.append(rpCard(t("rp_s_disputes"), tl("قرارات الاعتراض على مكالمات الفترة. \"على الأكاونت\" = السبب خارج عن إرادة الإيجنت: محسوبة في أرقام الأكاونت ومش في أرقامه.", "Objection decisions on the period's calls. \"Account only\" = a cause outside the agent's control: in the account's numbers, not in the agent's."),
         ds.length ? h("div", { class: "tiles" }, [[tl("على الأكاونت بس", "Account only"), acc.length, pct(acc.length / recs.length) + tl(" من التقييمات", " of evaluations")], [tl("التقييم كان غلط", "Evaluation was wrong"), N("fixed"), ""], [tl("اعتراض مرفوض", "Rejected"), N("rejected"), ""]].map(([k, v, sub]) => h("div", { class: "tile" }, h("div", { class: "tile-k", text: k }), h("div", { class: "tile-v", text: String(v) }), h("div", { class: "tile-s", text: sub })))) : h("div", { class: "empty", text: tl("مفيش اعتراضات متسجلة في الفترة دي.", "No objections recorded in this period.") }),
         acc.length ? rpTable([tl("السبب الخارجي", "Outside cause"), tl("مكالمات", "Calls"), "%"], Object.keys(DISPUTE_CAUSES).map((k) => [causeName(k), acc.filter((r) => r.dispute.cause === k).length]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, n, pct(n / acc.length)]), [1, 2]) : null,
-        ds.length ? rpTable([t("c_when"), t("c_agent"), tl("القرار", "Decision"), tl("السبب", "Cause"), tl("الإثبات / الملاحظة", "Proof / note"), tl("قرار مين", "Decided by"), "ID"], ds.slice().sort((a, b) => whenText(b).localeCompare(whenText(a))).map((r) => [whenText(r), r.agent || "", { account: tl("على الأكاونت بس", "Account only"), fixed: tl("التقييم كان غلط", "Evaluation was wrong"), rejected: tl("مرفوض", "Rejected") }[r.dispute.result], onAccount(r) ? causeName(r.dispute.cause) : "–", r.dispute.proof || "", r.dispute.by || "", evalIdOf(r)])) : null));
+        ds.length ? rpTable([t("c_when"), t("c_agent"), tl("القرار", "Decision"), tl("السبب", "Cause"), tl("الإثبات / الملاحظة", "Proof / note"), tl("قرار مين", "Decided by"), "ID"], ds.slice().sort((a, b) => whenText(b).localeCompare(whenText(a))).map((r) => [whenText(r), r.agent || "", { account: tl("على الأكاونت بس", "Account only"), fixed: tl("التقييم كان غلط", "Evaluation was wrong"), rejected: tl("مرفوض", "Rejected") }[r.dispute.result], onAccount(r) ? causeName(r.dispute.cause) + (r.dispute.ref ? ": " + r.dispute.ref : "") : "–", r.dispute.proof || "", r.dispute.by || "", evalIdOf(r)])) : null));
     }
     if (on("critlog")) {
       const rows = [];
@@ -4332,7 +4381,7 @@
       ...[r.ncScore, r.cc, r.eu, r.bc].map((x) => (x === null || x === undefined ? "" : { v: x, t: "n", z: "0.0%" })), r.critical || 0,
       r.final === null || r.final === undefined ? "" : { v: r.final, t: "n", z: "0.0%" }, r.result || "",
       (r.items || []).filter((i) => i.result === "Not met" || i.result === "Error").map((i) => (i.kind === "NC" ? "N" : "") + i.id + " " + i.text).join(" | "),
-      (r.feedback || {}).strengths || "", (r.feedback || {}).improve || "", (r.feedback || {}).coaching || "", isCoached(r) ? "Yes" : (needsCoaching(r) ? "Pending" : ""), r.coachedAt || "", r.coachedBy || "", (r.coachPoints || []).join(", "), r.coachNote || "", r.followOfId || "", (followUpOf(r) || {}).result ? evalIdOf(followUpOf(r)) + " " + followUpOf(r).result : "", r.kbVersion || "", r.evalDate || "", r.editedBy || "", pickTrail(r), disputeEn(r.dispute), onAccount(r) ? (DISPUTE_CAUSES[r.dispute.cause] || [])[1] || "" : "", (r.dispute || {}).proof || "", (r.dispute || {}).by || ""])];
+      (r.feedback || {}).strengths || "", (r.feedback || {}).improve || "", (r.feedback || {}).coaching || "", isCoached(r) ? "Yes" : (needsCoaching(r) ? "Pending" : ""), r.coachedAt || "", r.coachedBy || "", (r.coachPoints || []).join(", "), r.coachNote || "", r.followOfId || "", (followUpOf(r) || {}).result ? evalIdOf(followUpOf(r)) + " " + followUpOf(r).result : "", r.kbVersion || "", r.evalDate || "", r.editedBy || "", pickTrail(r), disputeEn(r.dispute), onAccount(r) ? ((DISPUTE_CAUSES[r.dispute.cause] || [])[1] || "") + (r.dispute.ref ? ": " + r.dispute.ref : "") : "", (r.dispute || {}).proof || "", (r.dispute || {}).by || ""])];
   }
   // One column per scorecard item (critical and non-critical), one sheet per form, plus an error-rate summary per item.
   const itemKey = (i) => (i.kind === "NC" ? "N" : "") + i.id;
